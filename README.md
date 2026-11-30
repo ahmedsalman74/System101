@@ -16,8 +16,10 @@ Lab. In English and Arabic.
   consistent hashing, CAP, microservices, rate limiting, case studies…
 - 20 challenges in five levels: beginner, intermediate, senior, team lead,
   architect — graded by a simulator (errors, p95, cost, failures).
-- Design Lab: drag-and-drop editor with live traffic simulation, pan (hold
-  Space and drag) and zoom, export to PNG, SVG, PDF or JSON.
+- Design Lab: drag-and-drop editor with live traffic simulation, 100+
+  searchable 3D components (generic, open source, AWS, Google Cloud, Azure,
+  Cloudflare), a personal component menu, pan (hold Space and drag), zoom and
+  export to PNG, SVG, PDF or JSON.
 
 Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 

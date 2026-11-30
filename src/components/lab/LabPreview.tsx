@@ -20,7 +20,7 @@ export function LabPreview({ template = "web-app", className }: { template?: str
         onSelect={() => {}}
         onMove={() => {}}
         onConnect={() => {}}
-        onDropKind={() => {}}
+        onDropItem={() => {}}
         ariaLabel={design.name}
       />
     </div>

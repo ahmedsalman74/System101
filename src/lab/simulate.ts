@@ -1,5 +1,6 @@
 import type { NodeState } from "@/content/types";
 import { CATALOG } from "./catalog";
+import { nodeSpec } from "./library";
 import type { Design, Issue, LabNode, NodeResult, SimResult } from "./types";
 
 /**
@@ -41,7 +42,7 @@ export function simulate(design: Design, opts: Options = {}): SimResult {
     edgeId.set(`${e.from}>${e.to}`, e.id);
   }
 
-  const spec = (id: string) => CATALOG[nodes.get(id)!.kind];
+  const spec = (id: string) => nodeSpec(nodes.get(id)!);
   const inst = (id: string) => {
     const n = nodes.get(id)!;
     if (spec(id).role === "source") return 1;
@@ -161,7 +162,7 @@ export function simulate(design: Design, opts: Options = {}): SimResult {
   for (const n of design.nodes) {
     const L = load.get(n.id)!;
     const c = cap(n.id);
-    const s = CATALOG[n.kind];
+    const s = nodeSpec(n);
     const util = s.role === "source" || !Number.isFinite(c) ? 0 : c > 0 ? L / c : L > 0 ? Infinity : 0;
     let state: NodeState = "idle";
     if (failed(n.id) && s.role !== "source") state = "failed";
@@ -223,7 +224,7 @@ export function simulate(design: Design, opts: Options = {}): SimResult {
 
   const totalDropped = [...dropped.values()].reduce((a, b) => a + b, 0);
   const errorRate = design.traffic > 0 ? Math.min(1, totalDropped / design.traffic) : 0;
-  const cost = design.nodes.reduce((s, n) => (CATALOG[n.kind].role === "source" ? s : s + CATALOG[n.kind].cost * instancesOf(n)), 0);
+  const cost = design.nodes.reduce((s, n) => (CATALOG[n.kind].role === "source" ? s : s + nodeSpec(n).cost * instancesOf(n)), 0);
   const totalBacklog = [...backlog.values()].reduce((a, b) => a + b, 0);
 
   const issues: Issue[] = [];
@@ -258,7 +259,7 @@ export interface ChaosResult {
 /** Kill one instance of every non-managed component, one at a time. */
 export function chaosTest(design: Design): ChaosResult {
   const results = design.nodes
-    .filter((n) => !CATALOG[n.kind].managed && !n.config.failed)
+    .filter((n) => !nodeSpec(n).managed && !n.config.failed)
     .map((n) => ({ node: n.id, errorRate: simulate(design, { failInstance: n.id }).errorRate }))
     .sort((a, b) => b.errorRate - a.errorRate);
   return { worst: results[0]?.errorRate ?? 0, results };

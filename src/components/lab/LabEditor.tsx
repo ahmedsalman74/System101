@@ -9,12 +9,14 @@ import type { NodeKind } from "@/content/types";
 import { t as tx } from "@/content";
 import { IsoNode } from "@/components/iso/IsoNode";
 import { CATALOG, PALETTE_ORDER } from "@/lab/catalog";
+import { DEFAULT_PALETTE, getItem, itemOf, nodeSpec } from "@/lab/library";
 import { chaosTest, simulate, type ChaosResult } from "@/lab/simulate";
 import type { Design, Issue, LabNode } from "@/lab/types";
 import { isTypingTarget } from "@/lib/hooks";
 import { Button, Card } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { LabCanvas, type Selection, type Tool } from "./LabCanvas";
+import { ItemIcon, PalettePanel, ProviderTag } from "./Palette";
 
 /* ------------------------------------------------------------- helpers */
 
@@ -50,9 +52,13 @@ export interface LabEditorProps {
   title: ReactNode;
   actions?: (design: Design) => ReactNode;
   onChange?: (design: Design) => void;
+  /** The user's component menu (library item ids). */
+  menu?: string[];
+  /** Saves the menu (null = reset). Enables the customize dialog. */
+  onSaveMenu?: (ids: string[] | null) => Promise<void>;
 }
 
-export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions, onChange }: LabEditorProps) {
+export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions, onChange, menu, onSaveMenu }: LabEditorProps) {
   const t = useTranslations("lab");
   const locale = useLocale();
   const [design, setDesign] = useState<Design>(initial);
@@ -106,12 +112,23 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
     return [6, 0];
   };
 
-  const addNode = useCallback(
-    (kind: NodeKind, at?: [number, number]) => {
+  const addItem = useCallback(
+    (itemId: string, at?: [number, number]) => {
+      const item = getItem(itemId);
+      if (!item) return;
+      const kind = item.kind;
       const spec = CATALOG[kind];
       const id = `${kind}-${Math.random().toString(36).slice(2, 7)}`;
+      const label = item.provider === "generic" ? tx(item.name, locale).toLowerCase() : tx(item.name, locale);
       commit((d) => {
-        const node: LabNode = { id, kind, at: at ?? freeSpot(d), label: tx(spec.name, locale).toLowerCase(), config: { ...spec.defaults } };
+        const node: LabNode = {
+          id,
+          kind,
+          at: at ?? freeSpot(d),
+          label: label.slice(0, 32),
+          ...(item.id !== kind ? { variant: item.id } : {}),
+          config: { ...spec.defaults, ...item.defaults },
+        };
         return { ...d, nodes: [...d.nodes, node] };
       });
       setSelection({ type: "node", id });
@@ -169,8 +186,8 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
       else if (e.key === "Escape") {
         setTool("move");
         setSelection(null);
-      } else if (e.key === " ") {
-        e.preventDefault();
+      } else if (e.key.toLowerCase() === "p") {
+        // Space is reserved for panning the canvas.
         setPlaying((p) => !p);
       }
     };
@@ -178,7 +195,6 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, removeSelection]);
 
-  const kinds = (allowed ? PALETTE_ORDER.filter((k) => allowed.includes(k)) : PALETTE_ORDER) as NodeKind[];
   const selNode = selection?.type === "node" ? design.nodes.find((n) => n.id === selection.id) : undefined;
   const selEdge = selection?.type === "edge" ? design.edges.find((e) => e.id === selection.id) : undefined;
   const label = (id: string) => design.nodes.find((n) => n.id === id)?.label ?? id;
@@ -210,35 +226,12 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[208px_minmax(0,1fr)_320px]">
         {/* palette */}
         <Card className="flex min-h-0 flex-col overflow-hidden">
-          <div className="border-b border-line px-4 py-3">
-            <h2 className="font-display text-sm font-semibold text-fg">{t("palette")}</h2>
-            <p className="text-xs text-muted">{t("paletteHint")}</p>
-          </div>
-          <ul className="flex gap-1.5 overflow-x-auto p-2 lg:flex-col lg:overflow-y-auto">
-            {kinds.map((k) => (
-              <li key={k} className="shrink-0">
-                <button
-                  type="button"
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("application/x-system101-kind", k);
-                    e.dataTransfer.effectAllowed = "copy";
-                  }}
-                  onClick={() => addNode(k)}
-                  className="flex w-40 cursor-grab items-center gap-2 rounded-xl p-1.5 text-start transition-colors hover:bg-surface-2 active:cursor-grabbing lg:w-full"
-                  title={tx(CATALOG[k].blurb, locale)}
-                >
-                  <span className="h-12 w-12 shrink-0 rounded-lg bg-stage">
-                    <KindIcon kind={k} className="h-full w-full" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-fg">{tx(CATALOG[k].name, locale)}</span>
-                    <span className="block truncate text-[11px] text-muted">{tx(CATALOG[k].blurb, locale)}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <PalettePanel
+            menu={menu ?? DEFAULT_PALETTE}
+            restrictTo={allowed ? PALETTE_ORDER.filter((k) => allowed.includes(k)) : undefined}
+            onAdd={(id) => addItem(id)}
+            onSave={onSaveMenu}
+          />
         </Card>
 
         {/* stage */}
@@ -260,7 +253,7 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
               }
             }}
             onConnect={connect}
-            onDropKind={(k, at) => addNode(k, at)}
+            onDropItem={(id, at) => addItem(id, at)}
             ariaLabel={t("title")}
             navigable
           />
@@ -471,7 +464,8 @@ function NodeInspector({
 }) {
   const t = useTranslations("lab");
   const locale = useLocale();
-  const spec = CATALOG[node.kind];
+  const spec = nodeSpec(node);
+  const item = itemOf(node);
   const isSource = spec.role === "source";
   const instances = node.config.instances ?? 1;
   const [name, setName] = useState(node.label);
@@ -481,11 +475,13 @@ function NodeInspector({
     <div className="mt-3 space-y-4">
       <div className="flex items-center gap-3">
         <span className="h-14 w-14 shrink-0 rounded-xl bg-stage">
-          <KindIcon kind={node.kind} className="h-full w-full" />
+          <ItemIcon item={item} className="h-full w-full" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-fg">{tx(spec.name, locale)}</p>
-          <p className="text-xs leading-5 text-muted">{tx(spec.blurb, locale)}</p>
+          <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-fg">
+            {tx(item.name, locale)} <ProviderTag provider={item.provider} />
+          </p>
+          <p className="text-xs leading-5 text-muted">{tx(item.blurb, locale)}</p>
         </div>
       </div>
 

@@ -84,7 +84,7 @@ export function HeroScene() {
           }}
           onMove={() => {}}
           onConnect={() => {}}
-          onDropKind={() => {}}
+          onDropItem={() => {}}
           ariaLabel={t("sceneLabel")}
         />
       </div>

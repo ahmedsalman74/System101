@@ -224,3 +224,30 @@ export async function siteStats(): Promise<SiteStats> {
     solved: solved.results[0]?.n ?? 0,
   };
 }
+
+/* ---------------------------------------------------------- preferences */
+
+/** The user's Design Lab component menu (library item ids), or null for the default. */
+export async function getLabPalette(userId: string): Promise<string[] | null> {
+  const row = await (await db())
+    .prepare(`SELECT lab_palette FROM user_prefs WHERE user_id = ?1`)
+    .bind(userId)
+    .first<{ lab_palette: string | null }>();
+  if (!row?.lab_palette) return null;
+  try {
+    return JSON.parse(row.lab_palette) as string[];
+  } catch {
+    return null;
+  }
+}
+
+/** Saves the menu; `null` resets it to the default. */
+export async function setLabPalette(userId: string, ids: string[] | null) {
+  await (await db())
+    .prepare(
+      `INSERT INTO user_prefs (user_id, lab_palette, updated_at) VALUES (?1, ?2, datetime('now'))
+       ON CONFLICT(user_id) DO UPDATE SET lab_palette = excluded.lab_palette, updated_at = excluded.updated_at`,
+    )
+    .bind(userId, ids ? JSON.stringify(ids) : null)
+    .run();
+}

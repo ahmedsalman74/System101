@@ -1,5 +1,6 @@
 import type { NodeKind } from "@/content/types";
 import type { Design, LabEdge, LabNode, LabNodeConfig } from "./types";
+import { getItem } from "./library";
 
 /** Small helpers for writing designs by hand (templates, challenges, tests). */
 export const node = (
@@ -29,7 +30,7 @@ export function parseDesign(raw: unknown): Design | null {
   if (!raw || typeof raw !== "object") return null;
   const d = raw as Partial<Design>;
   if (!Array.isArray(d.nodes) || !Array.isArray(d.edges)) return null;
-  if (d.nodes.length > 80 || d.edges.length > 240) return null;
+  if (d.nodes.length > 150 || d.edges.length > 400) return null;
   const kinds = new Set<string>([
     "client", "users", "dns", "server", "database", "cache", "loadbalancer", "queue", "worker", "cdn", "gateway",
   ]);
@@ -41,8 +42,9 @@ export function parseDesign(raw: unknown): Design | null {
     nodes.push({
       id: n.id.slice(0, 40),
       kind: n.kind,
-      at: [Math.max(-4, Math.min(20, n.at[0])), Math.max(-10, Math.min(10, n.at[1]))],
+      at: [Math.max(-24, Math.min(48, n.at[0])), Math.max(-24, Math.min(24, n.at[1]))],
       label: String(n.label ?? "").slice(0, 32),
+      ...(typeof n.variant === "string" && getItem(n.variant)?.kind === n.kind && n.variant !== n.kind ? { variant: n.variant } : {}),
       config: {
         instances: c.instances == null ? undefined : Math.max(1, Math.min(50, Math.round(Number(c.instances) || 1))),
         hitRatio: c.hitRatio == null ? undefined : Math.max(0, Math.min(0.99, Number(c.hitRatio) || 0)),

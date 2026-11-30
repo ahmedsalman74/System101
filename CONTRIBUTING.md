@@ -12,6 +12,11 @@ translations, bug fixes and design ideas are all welcome.
   (`beginner`, `intermediate`, `senior`, `lead`, `architect`) and add a
   3-star reference solution to `SOLUTIONS` in `src/lab/lab.test.ts`. The tests
   check that it starts at 0 stars and that the solution earns 3.
+- **Add a Design Lab component**: add it to a collection in `src/lab/library.ts`
+  (generic, open source, AWS, Google Cloud, Azure, Cloudflare — or a new one).
+  Pick the simulated `kind` it behaves like, a 3D `look` (shape, material,
+  short tag) and any `spec` overrides (capacity, latency, cost). Use product
+  names only; never vendor logos.
 - **Improve Arabic**: the Arabic copy is Egyptian Arabic with English technical
   terms (`messages/ar.json` and the `ar` fields in `src/content`).
 - **Fix an issue** labelled `good first issue` or `help wanted`.

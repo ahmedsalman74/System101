@@ -17,6 +17,8 @@ export interface LabNode {
   /** Layout [column, row] like lessons. */
   at: [number, number];
   label: string;
+  /** Library item this node was made from (e.g. "aws-lambda"); absent for generic ones. */
+  variant?: string;
   config: LabNodeConfig;
   /** Challenges: part of the scenario, can't be deleted. */
   locked?: boolean;

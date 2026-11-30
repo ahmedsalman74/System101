@@ -5,6 +5,7 @@ import { auth, signIn, signOut } from "@/auth";
 import { lessons } from "@/content";
 import { parseDesign } from "@/lab/build";
 import { evaluate, getChallenge, type Evaluation } from "@/lab/challenges";
+import { cleanPalette } from "@/lab/library";
 import * as store from "./db";
 
 async function requireUser(): Promise<string> {
@@ -99,4 +100,14 @@ export async function submitChallenge(
 
 export async function myChallengeResults() {
   return store.getChallengeResults(await requireUser());
+}
+
+/* ------------------------------------------------- Design Lab component menu */
+
+/** Saves the signed-in user's component menu. Pass `null` to reset to the default. */
+export async function saveMyLabPalette(ids: string[] | null): Promise<string[] | null> {
+  const user = await requireUser();
+  const clean = ids ? cleanPalette(ids) : null;
+  await store.setLabPalette(user, clean && clean.length ? clean : null);
+  return clean && clean.length ? clean : null;
 }

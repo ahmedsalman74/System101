@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useReducedMotion } from "motion/react";
-import type { NodeKind } from "@/content/types";
 import { IsoNode } from "@/components/iso/IsoNode";
 import { layoutToWorld, project, textWidth, wirePath } from "@/engine/iso";
 import type { Design, SimResult } from "@/lab/types";
+import { itemOf } from "@/lab/library";
 
 /** Default stage. Layout units map straight to screen (64px × 32px). */
 export const VIEW = { x: -290, y: -390, w: 1540, h: 720 };
@@ -35,7 +35,8 @@ interface Props {
   onSelect: (s: Selection) => void;
   onMove: (id: string, at: [number, number], commit: boolean) => void;
   onConnect: (from: string, to: string) => void;
-  onDropKind: (kind: NodeKind, at: [number, number]) => void;
+  /** A palette item (library id) dropped on the stage. */
+  onDropItem: (itemId: string, at: [number, number]) => void;
   ariaLabel: string;
   /** Editor only: pan (Space + drag, middle mouse, touch), zoom (wheel, buttons, keys). */
   navigable?: boolean;
@@ -43,7 +44,7 @@ interface Props {
 
 const pct = (u: number) => `${Math.round(u * 100)}%`;
 
-export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onMove, onConnect, onDropKind, ariaLabel, navigable = false }: Props) {
+export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onMove, onConnect, onDropItem, ariaLabel, navigable = false }: Props) {
   const tl = useTranslations("lab");
   const svgRef = useRef<SVGSVGElement>(null);
   const reduce = useReducedMotion();
@@ -357,10 +358,10 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        const kind = e.dataTransfer.getData("application/x-system101-kind") as NodeKind;
-        if (!kind) return;
+        const id = e.dataTransfer.getData("application/x-system101-item");
+        if (!id) return;
         const p = toSvg(e.clientX, e.clientY);
-        onDropKind(kind, toLayout(p.x, p.y + 10));
+        onDropItem(id, toLayout(p.x, p.y + 10));
       }}
     >
       <defs>
@@ -438,7 +439,7 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
             {sel && (
               <ellipse cx={b.x} cy={b.y} rx={62} ry={31} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" data-export="skip" />
             )}
-            <IsoNode kind={n.kind} gx={w.gx} gy={w.gy} state={r?.state ?? "idle"} />
+            <IsoNode kind={n.kind} gx={w.gx} gy={w.gy} state={r?.state ?? "idle"} look={itemOf(n).look} />
             {inst > 1 && (
               <g transform={`translate(${b.x - 46} ${b.y - 44})`}>
                 <rect x={-13} y={-10} width={26} height={20} rx={6} fill="var(--surface)" stroke="var(--line-strong)" />

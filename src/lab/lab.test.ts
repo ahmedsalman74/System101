@@ -283,3 +283,61 @@ describe("parseDesign", () => {
     expect(parseDesign({ nodes: [{ id: "a", kind: "rocket", at: [0, 0] }], edges: [] })).toBeNull();
   });
 });
+
+describe("component library", () => {
+  it("has unique ids, valid kinds and a generic item for every kind", async () => {
+    const { LIBRARY, getItem } = await import("./library");
+    const { CATALOG, PALETTE_ORDER } = await import("./catalog");
+    expect(new Set(LIBRARY.map((i) => i.id)).size).toBe(LIBRARY.length);
+    for (const i of LIBRARY) expect(CATALOG[i.kind], i.id).toBeDefined();
+    for (const k of PALETTE_ORDER) expect(getItem(k)?.kind).toBe(k);
+    expect(LIBRARY.length).toBeGreaterThan(100);
+    for (const p of ["aws", "gcp", "azure", "cloudflare", "oss"]) expect(LIBRARY.some((i) => i.provider === p), p).toBe(true);
+  });
+
+  it("searches by name, provider and keyword", async () => {
+    const { searchLibrary } = await import("./library");
+    expect(searchLibrary("s3").map((i) => i.id)).toContain("aws-s3");
+    expect(searchLibrary("kafka").map((i) => i.id)).toEqual(expect.arrayContaining(["oss-kafka", "aws-msk"]));
+    expect(searchLibrary("cloudflare kv").map((i) => i.id)).toEqual(["cf-kv"]);
+    expect(searchLibrary("zzzz")).toEqual([]);
+  });
+
+  it("variants change simulation behaviour but keep the kind's role", () => {
+    const d: Design = {
+      version: 1, name: "v", traffic: 6000,
+      nodes: [node("u", "users", [0, 0], "u"), node("f", "server", [3, 0], "fn")],
+      edges: [edge("u", "f")],
+    };
+    expect(simulate(d).errorRate).toBeGreaterThan(0.5);
+    d.nodes[1].variant = "aws-lambda";
+    expect(simulate(d).errorRate).toBe(0);
+  });
+
+  it("parseDesign keeps valid variants and drops bad ones", () => {
+    const raw = {
+      nodes: [
+        { id: "a", kind: "server", at: [0, 0], variant: "aws-lambda", config: {} },
+        { id: "b", kind: "database", at: [40, -20], variant: "aws-lambda", config: {} },
+        { id: "c", kind: "cache", at: [3, 0], variant: "nope", config: {} },
+      ],
+      edges: [],
+    };
+    const d = parseDesign(raw)!;
+    expect(d.nodes.map((n) => n.variant)).toEqual(["aws-lambda", undefined, undefined]);
+    expect(d.nodes[1].at).toEqual([40, -20]);
+  });
+
+  it("challenges ignore variants", () => {
+    const ch = getChallenge("launch-day")!;
+    const d = clone(ch.start);
+    d.nodes.find((n) => n.id === "app")!.variant = "aws-lambda";
+    expect(evaluate(ch, d).stars).toBe(0);
+  });
+
+  it("cleanPalette keeps known ids once", async () => {
+    const { cleanPalette } = await import("./library");
+    expect(cleanPalette(["server", "aws-s3", "server", "bogus", 3])).toEqual(["server", "aws-s3"]);
+    expect(cleanPalette("x")).toEqual([]);
+  });
+});

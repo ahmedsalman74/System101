@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { t as tx } from "@/content";
 import { parseDesign } from "@/lab/build";
+import { cleanPalette } from "@/lab/library";
 import { TEMPLATES } from "@/lab/templates";
-import { getDesign, listDesigns } from "@/server/db";
+import { getDesign, listDesigns, getLabPalette } from "@/server/db";
 import { TopBar } from "@/components/layout/TopBar";
 import { MembersGate } from "@/components/auth/MembersGate";
 import { LabApp } from "@/components/lab/LabApp";
@@ -49,7 +50,12 @@ export default async function LabPage({
       <TopBar />
       <main id="main" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
         <p className="mb-2 rounded-xl bg-warning-fill px-3 py-2 text-xs text-warning lg:hidden">{t("lab.mobileNote")}</p>
-        <LabApp initial={initial} initialId={parsed ? designId! : null} designs={await listDesigns(session.user.id)} />
+        <LabApp
+          initial={initial}
+          initialId={parsed ? designId! : null}
+          designs={await listDesigns(session.user.id)}
+          menu={cleanPalette(await getLabPalette(session.user.id).catch(() => null))}
+        />
       </main>
     </div>
   );

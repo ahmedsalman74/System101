@@ -227,7 +227,8 @@ export interface Evaluation {
 
 /** Scores a design against a challenge. Runs on the client for live feedback and on the server for the record. */
 export function evaluate(ch: Challenge, d: Design): Evaluation {
-  const run: Design = { ...d, traffic: ch.traffic };
+  // Challenges are scored on the generic components only: drop any library variant.
+  const run: Design = { ...d, traffic: ch.traffic, nodes: d.nodes.map((n) => ({ ...n, variant: undefined })) };
   const lockedPresent = ch.start.nodes.filter((n) => n.locked).every((n) => run.nodes.some((m) => m.id === n.id && m.kind === n.kind));
   const noForcedFailures = run.nodes.every((n) => !n.config.failed);
   const sim = simulate(run);

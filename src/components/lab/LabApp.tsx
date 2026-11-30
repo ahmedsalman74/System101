@@ -10,7 +10,8 @@ import { clone } from "@/lab/build";
 import { TEMPLATES } from "@/lab/templates";
 import { exportDesign, type ExportFormat } from "@/lab/exportImage";
 import type { Design } from "@/lab/types";
-import { deleteMyDesign, listMyDesigns, loadMyDesign, saveMyDesign } from "@/server/actions";
+import { deleteMyDesign, listMyDesigns, loadMyDesign, saveMyDesign, saveMyLabPalette } from "@/server/actions";
+import { DEFAULT_PALETTE } from "@/lab/library";
 import { Button } from "@/components/ui/primitives";
 import { LabEditor } from "./LabEditor";
 
@@ -19,7 +20,18 @@ type Saved = { id: string; name: string; updated_at: string };
 const menuItem = "flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-2";
 const menuBox = "z-50 max-h-[60vh] min-w-64 overflow-y-auto rounded-2xl border border-line bg-surface p-1.5 text-fg shadow-float";
 
-export function LabApp({ initial, initialId, designs: initialDesigns }: { initial: Design; initialId: string | null; designs: Saved[] }) {
+export function LabApp({
+  initial,
+  initialId,
+  designs: initialDesigns,
+  menu: savedMenu,
+}: {
+  initial: Design;
+  initialId: string | null;
+  designs: Saved[];
+  /** The user's saved component menu; empty = default. */
+  menu: string[];
+}) {
   const t = useTranslations("lab");
   const locale = useLocale();
   const [base, setBase] = useState<Design>(initial);
@@ -27,6 +39,20 @@ export function LabApp({ initial, initialId, designs: initialDesigns }: { initia
   const [name, setName] = useState(initial.name);
   const [designs, setDesigns] = useState<Saved[]>(initialDesigns);
   const [saving, setSaving] = useState(false);
+  const [menu, setMenu] = useState<string[]>(savedMenu.length ? savedMenu : DEFAULT_PALETTE);
+  const saveMenu = useCallback(
+    async (ids: string[] | null) => {
+      try {
+        const saved = await saveMyLabPalette(ids);
+        setMenu(saved ?? DEFAULT_PALETTE);
+        toast.success(ids ? t("menuSaved") : t("menuReset"));
+      } catch {
+        toast.error(t("menuFailed"));
+        throw new Error("save failed");
+      }
+    },
+    [t],
+  );
   const current = useRef<Design>(initial);
   const onChange = useCallback((d: Design) => {
     current.current = d;
@@ -84,6 +110,8 @@ export function LabApp({ initial, initialId, designs: initialDesigns }: { initia
     <LabEditor
       initial={base}
       onChange={onChange}
+      menu={menu}
+      onSaveMenu={saveMenu}
       title={
         <input
           value={name}

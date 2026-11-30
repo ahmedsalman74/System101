@@ -3,6 +3,7 @@
 import { memo } from "react";
 import type { NodeKind, NodeState } from "@/content/types";
 import { isoBox, isoCylinder, isoEllipse, project } from "@/engine/iso";
+import type { Look, Shape as ExtraShape } from "@/lab/library";
 
 /* ------------------------------------------------------------ materials */
 
@@ -237,11 +238,91 @@ function Shape({ kind, gx, gy, f }: { kind: NodeKind; gx: number; gy: number; f:
   }
 }
 
+/** Shapes for library components that aren't one of the 11 base kinds. */
+function ExtraShapeView({ shape, gx, gy, f }: { shape: ExtraShape; gx: number; gy: number; f: Faces }) {
+  const z = 7;
+  switch (shape) {
+    case "function": {
+      const top = isoBox(gx, gy, 0.8, 0.8, 26, z).topCenter;
+      return (
+        <g>
+          <Box gx={gx} gy={gy} w={0.8} d={0.8} h={26} z0={z} f={f} />
+          <path
+            d={`M ${top.x - 7} ${top.y - 3} L ${top.x - 1} ${top.y - 3} L ${top.x - 4} ${top.y + 4} L ${top.x + 7} ${top.y - 5} L ${top.x + 1} ${top.y - 5} L ${top.x + 4} ${top.y - 10} Z`}
+            style={{ fill: f.deep }}
+          />
+        </g>
+      );
+    }
+    case "bucket": {
+      const rim = isoEllipse(gx, gy, 0.56, z + 26);
+      return (
+        <g>
+          <Cylinder gx={gx} gy={gy} r={0.42} h={26} z0={z} f={f} rings={1} />
+          <ellipse cx={rim.cx} cy={rim.cy} rx={rim.rx} ry={rim.ry} style={{ fill: f.hi, stroke: f.right }} strokeWidth={1.2} />
+          <ellipse cx={rim.cx} cy={rim.cy + 1} rx={rim.rx * 0.78} ry={rim.ry * 0.7} style={{ fill: f.right }} opacity={0.55} />
+        </g>
+      );
+    }
+    case "container":
+      return (
+        <g>
+          {[
+            [-0.24, -0.24, 0], [0.24, -0.24, 0], [-0.24, 0.24, 0], [0.24, 0.24, 0], [0, 0, 13],
+          ].map(([ox, oy, dz], k) => (
+            <Box key={k} gx={gx + ox} gy={gy + oy} w={0.42} d={0.42} h={12} z0={z + dz} f={f} />
+          ))}
+        </g>
+      );
+    case "stream":
+      return (
+        <g>
+          {[-0.36, 0, 0.36].map((o, k) => (
+            <Box key={o} gx={gx + o} gy={gy} w={0.26} d={1.15} h={8 + (k === 1 ? 6 : 0)} z0={z + (k === 1 ? 0 : 3)} f={f} />
+          ))}
+        </g>
+      );
+    case "warehouse":
+      return (
+        <g>
+          {[0, 9, 18].map((dz, k) => (
+            <Cylinder key={dz} gx={gx} gy={gy} r={0.58 - k * 0.06} h={8} z0={z + dz} f={f} />
+          ))}
+        </g>
+      );
+    case "search": {
+      const ring = isoEllipse(gx, gy, 0.62, z + 22);
+      return (
+        <g>
+          <Cylinder gx={gx} gy={gy} r={0.4} h={28} z0={z} f={f} rings={2} />
+          <ellipse cx={ring.cx} cy={ring.cy} rx={ring.rx} ry={ring.ry} fill="none" style={{ stroke: f.deep }} strokeWidth={3} />
+        </g>
+      );
+    }
+    case "shield": {
+      const a = project(gx - 0.4, gy, z + 2);
+      const c = project(gx + 0.4, gy, z + 2);
+      const t = project(gx, gy, z + 34);
+      const mid = project(gx, gy, z + 2);
+      return (
+        <g strokeLinejoin="round">
+          <Box gx={gx} gy={gy} w={0.9} d={0.5} h={4} z0={z} f={f} />
+          <path d={`M ${a.x} ${a.y - 24} Q ${a.x} ${a.y} ${mid.x} ${mid.y + 4} L ${mid.x} ${t.y} Z`} style={{ fill: f.left }} stroke={EDGE} strokeWidth={0.75} />
+          <path d={`M ${c.x} ${c.y - 24} Q ${c.x} ${c.y} ${mid.x} ${mid.y + 4} L ${mid.x} ${t.y} Z`} style={{ fill: f.right }} stroke={EDGE} strokeWidth={0.75} />
+          <path d={`M ${a.x} ${a.y - 24} Q ${mid.x} ${t.y - 6} ${mid.x} ${t.y} Q ${mid.x} ${t.y - 6} ${c.x} ${c.y - 24}`} fill="none" style={{ stroke: f.hi }} strokeWidth={1.5} />
+        </g>
+      );
+    }
+  }
+}
+
 export interface IsoNodeProps {
   kind: NodeKind;
   gx: number;
   gy: number;
   state: NodeState;
+  /** Library component appearance (shape, material, provider tag). */
+  look?: Look;
 }
 
 const SLAB: Faces = {
@@ -252,8 +333,8 @@ const SLAB: Faces = {
   deep: "var(--slab-right)",
 };
 
-export const IsoNode = memo(function IsoNode({ kind, gx, gy, state }: IsoNodeProps) {
-  const mat = STATE_MATERIAL[state] ?? MATERIAL[kind];
+export const IsoNode = memo(function IsoNode({ kind, gx, gy, state, look }: IsoNodeProps) {
+  const mat = STATE_MATERIAL[state] ?? look?.material ?? MATERIAL[kind];
   const f = faces(mat);
   const halo = isoEllipse(gx, gy, 1.02, 0);
   const shadow = isoEllipse(gx + 0.12, gy + 0.12, 0.95, 0);
@@ -280,11 +361,23 @@ export const IsoNode = memo(function IsoNode({ kind, gx, gy, state }: IsoNodePro
       {(() => {
         const a = project(gx - 0.6, gy + 0.75, 3.5);
         const b = project(gx + 0.6, gy + 0.75, 3.5);
-        return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} style={{ stroke: mat }} strokeWidth={2.5} strokeLinecap="round" opacity={0.9} />;
+        return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} style={{ stroke: look?.accent && state === "idle" ? look.accent : mat }} strokeWidth={2.5} strokeLinecap="round" opacity={0.9} />;
       })()}
       <g opacity={state === "failed" ? 0.6 : state === "scaling" ? 0.85 : 1}>
-        <Shape kind={kind} gx={gx} gy={gy} f={f} />
+        {look?.shape ? <ExtraShapeView shape={look.shape} gx={gx} gy={gy} f={f} /> : <Shape kind={kind} gx={gx} gy={gy} f={f} />}
       </g>
+      {look?.glyph && (() => {
+        const p = project(gx - 0.1, gy + 0.75, 4);
+        const w = Math.max(16, look.glyph.length * 6.4 + 8);
+        return (
+          <g transform={`translate(${p.x} ${p.y})`} pointerEvents="none">
+            <rect x={-w / 2} y={-8} width={w} height={14} rx={4} style={{ fill: look.accent ?? "var(--surface)" }} stroke="var(--iso-edge)" strokeWidth={0.75} />
+            <text textAnchor="middle" dominantBaseline="middle" y={-1} fontSize={9} fontWeight={700} style={{ fill: look.ink ?? "var(--fg)", fontFamily: "var(--font-mono)" }}>
+              {look.glyph}
+            </text>
+          </g>
+        );
+      })()}
       {(state === "failed" || state === "scaling" || state === "recovering") && (
         <g transform={`translate(${badgeAt.x} ${badgeAt.y})`}>
           <circle r={9.5} style={{ fill: mat }} stroke="var(--surface)" strokeWidth={2} />
