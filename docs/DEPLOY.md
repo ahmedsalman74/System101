@@ -28,17 +28,17 @@ D1 database. Everything fits in the free plan.
    ```
    npm run deploy
    ```
-   The URL is `https://system101.<your-subdomain>.workers.dev`.
+   The URL is `https://system101.system101.workers.dev`.
 
 ## Google sign-in
 
 In https://console.cloud.google.com/apis/credentials → *Create credentials →
 OAuth client ID → Web application*:
 
-- Authorized JavaScript origins: `https://system101.<your-subdomain>.workers.dev`
+- Authorized JavaScript origins: `https://system101.system101.workers.dev`
   and `http://localhost:3101`
 - Authorized redirect URIs:
-  `https://system101.<your-subdomain>.workers.dev/api/auth/callback/google`
+  `https://system101.system101.workers.dev/api/auth/callback/google`
   and `http://localhost:3101/api/auth/callback/google`
 
 Then set `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` with `wrangler secret put`
