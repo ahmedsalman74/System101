@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clone, edge, node, parseDesign } from "./build";
-import { CHALLENGES, evaluate, getChallenge } from "./challenges";
+import { CHALLENGES, LEVELS, evaluate, getChallenge } from "./challenges";
 import { chaosTest, simulate } from "./simulate";
 import { TEMPLATES } from "./templates";
 import type { Design } from "./types";
@@ -132,6 +132,120 @@ const SOLUTIONS: Record<string, (d: Design) => Design> = {
     d.edges.push(edge("users", "cdn"), edge("cdn", "lb"));
     return d;
   },
+  "launch-day": (d) => set(d, "app", { instances: 2 }),
+  "far-away-users": (d) => {
+    set(d, "app", { instances: 1 });
+    d.nodes.push(node("cdn", "cdn", [2.5, 0], "cdn", { hitRatio: 0.85 }));
+    d.edges = [edge("users", "cdn"), edge("cdn", "app"), edge("app", "db")];
+    return d;
+  },
+  "personal-feed": (d) => {
+    set(d, "app", { instances: 4 });
+    set(d, "db", { instances: 3 });
+    return d;
+  },
+  "ticket-rush": (d) => {
+    set(d, "api", { instances: 3 });
+    set(d, "db", { instances: 2 });
+    d.nodes.push(node("q", "queue", [6, 0], "queue", { instances: 1 }), node("w", "worker", [8, 0], "writers", { instances: 9 }));
+    d.edges = [edge("users", "api"), edge("api", "q"), edge("q", "w"), edge("w", "db")];
+    return d;
+  },
+  "front-door": (d) => {
+    set(d, "gw", { instances: 2 });
+    set(d, "orders", { instances: 2 });
+    set(d, "search", { instances: 2 });
+    set(d, "odb", { instances: 2 });
+    set(d, "sdb", { instances: 2 });
+    d.nodes.push(node("sc", "cache", [11, 6], "search cache", { instances: 1, hitRatio: 0.9 }));
+    d.edges.push(edge("search", "sc"));
+    return d;
+  },
+  "super-bowl-ad": (d) => {
+    set(d, "lb", { instances: 2 });
+    set(d, "app", { instances: 10 });
+    set(d, "cache", { instances: 2 });
+    set(d, "db", { instances: 2 });
+    return d;
+  },
+  "video-uploads": (d) => {
+    set(d, "api", { instances: 2 });
+    set(d, "tx", { instances: 6 });
+    set(d, "db", { instances: 2 });
+    d.nodes.push(node("q", "queue", [6, 0], "queue", { instances: 2 }));
+    d.edges = [edge("users", "api"), edge("api", "q"), edge("q", "tx"), edge("tx", "db")];
+    return d;
+  },
+  "budget-review": (d) => {
+    set(d, "lb", { instances: 2 });
+    set(d, "app", { instances: 6 });
+    set(d, "db", { instances: 2 });
+    d.nodes.push(node("cache", "cache", [10, -3], "cache", { instances: 2, hitRatio: 0.9 }));
+    d.edges.push(edge("app", "cache"));
+    return d;
+  },
+  "notification-fanout": (d) => {
+    set(d, "api", { instances: 3 });
+    set(d, "push", { instances: 8 });
+    d.nodes.push(node("q", "queue", [6.5, 0], "queue", { instances: 2 }));
+    d.edges = [edge("users", "api"), edge("api", "q"), edge("q", "push")];
+    return d;
+  },
+  "microservices-split": (d) => {
+    set(d, "gw", { instances: 2 });
+    for (const id of ["accounts", "catalog", "checkout"]) set(d, id, { instances: 3 });
+    set(d, "db", { instances: 4 });
+    d.nodes.push(node("cc", "cache", [10, -1], "catalog cache", { instances: 2, hitRatio: 0.9 }));
+    d.edges.push(edge("catalog", "cc"));
+    return d;
+  },
+  "world-cup": (d) => {
+    set(d, "app", { instances: 3 });
+    d.nodes.push(node("cdn", "cdn", [2, 0], "cdn", { hitRatio: 0.85 }));
+    d.edges = d.edges.filter((e) => e.from !== "users");
+    d.edges.push(edge("users", "cdn"), edge("cdn", "lb"));
+    return d;
+  },
+  "url-shortener": (d) => {
+    set(d, "app", { instances: 6 });
+    set(d, "db", { instances: 2 });
+    d.nodes.push(
+      node("cdn", "cdn", [2, 0], "cdn", { hitRatio: 0.85 }),
+      node("lb", "loadbalancer", [3.5, 0], "lb", { instances: 2 }),
+      node("cache", "cache", [8, -3], "cache", { instances: 2, hitRatio: 0.9 }),
+    );
+    d.edges = [edge("users", "cdn"), edge("cdn", "lb"), edge("lb", "app"), edge("app", "cache"), edge("app", "db")];
+    return d;
+  },
+  "timeline-at-scale": (d) => {
+    set(d, "db", { instances: 2 });
+    d.nodes.push(
+      node("cdn", "cdn", [2, 0], "cdn", { hitRatio: 0.85 }),
+      node("lb", "loadbalancer", [4, 0], "lb", { instances: 2 }),
+      node("app", "server", [7, 0], "app", { instances: 4 }),
+      node("cache", "cache", [10, -3], "cache", { instances: 2, hitRatio: 0.9 }),
+    );
+    d.edges = [edge("users", "cdn"), edge("cdn", "lb"), edge("lb", "app"), edge("app", "cache"), edge("app", "db")];
+    return d;
+  },
+  "two-regions": (d) => {
+    for (const r of ["A", "B"]) {
+      set(d, `app${r}`, { instances: 3 });
+      set(d, `db${r}`, { instances: 2 });
+      d.nodes.push(node(`c${r}`, "cache", [12, r === "A" ? -7 : 7], `cache ${r}`, { instances: 1, hitRatio: 0.9 }));
+      d.edges.push(edge(`app${r}`, `c${r}`));
+    }
+    return d;
+  },
+  marketplace: (d) => {
+    set(d, "gw", { instances: 2 });
+    set(d, "search", { instances: 6 });
+    set(d, "orders", { instances: 6 });
+    set(d, "db", { instances: 5 });
+    d.nodes.push(node("sc", "cache", [10, -6], "search cache", { instances: 2, hitRatio: 0.9 }));
+    d.edges.push(edge("search", "sc"));
+    return d;
+  },
 };
 
 describe.each(CHALLENGES.map((c) => [c.id, c] as const))("challenge %s", (id, ch) => {
@@ -150,6 +264,14 @@ describe.each(CHALLENGES.map((c) => [c.id, c] as const))("challenge %s", (id, ch
     const locked = d.nodes.find((n) => n.locked && n.kind !== "users")!;
     d.nodes = d.nodes.filter((n) => n !== locked);
     expect(evaluate(ch, d).valid).toBe(false);
+  });
+});
+
+describe("challenge catalog", () => {
+  it("has at least three challenges per level, numbered in order", () => {
+    for (const level of LEVELS) expect(CHALLENGES.filter((c) => c.level === level).length, level).toBeGreaterThanOrEqual(3);
+    expect(CHALLENGES.map((c) => c.number)).toEqual(CHALLENGES.map((_, i) => i + 1));
+    expect(new Set(CHALLENGES.map((c) => c.id)).size).toBe(CHALLENGES.length);
   });
 });
 

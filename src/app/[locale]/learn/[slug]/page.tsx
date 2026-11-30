@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -16,7 +17,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const lesson = getLesson(slug);
   if (!lesson) return {};
-  return { title: t(lesson.title, locale), description: t(lesson.summary, locale) };
+  return { title: t(lesson.title, locale), description: t(lesson.summary, locale), alternates: alternatesFor(locale, `/learn/${slug}`) };
 }
 
 export default async function LessonPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

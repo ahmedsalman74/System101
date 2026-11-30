@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { t as tx } from "@/content";
 import { clone } from "@/lab/build";
 import { TEMPLATES } from "@/lab/templates";
+import { exportDesign, type ExportFormat } from "@/lab/exportImage";
 import type { Design } from "@/lab/types";
 import { deleteMyDesign, listMyDesigns, loadMyDesign, saveMyDesign } from "@/server/actions";
 import { Button } from "@/components/ui/primitives";
@@ -69,6 +70,14 @@ export function LabApp({ initial, initialId, designs: initialDesigns }: { initia
     a.download = `${(name || "design").replace(/[^\w-]+/g, "-").toLowerCase()}.system101.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+  };
+
+  const exportImage = async (format: ExportFormat) => {
+    try {
+      await exportDesign(format, name);
+    } catch {
+      toast.error(t("exportFailed"));
+    }
   };
 
   return (
@@ -150,10 +159,29 @@ export function LabApp({ initial, initialId, designs: initialDesigns }: { initia
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
 
-          <Button variant="outline" size="sm" onClick={exportJson}>
-            <Download className="h-4 w-4" aria-hidden />
-            {t("export")}
-          </Button>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <Button variant="outline" size="sm">
+                <Download className="h-4 w-4" aria-hidden />
+                {t("export")}
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={6} className={menuBox}>
+                {(["png", "svg", "pdf"] as const).map((f) => (
+                  <DropdownMenu.Item key={f} className={menuItem} onSelect={() => exportImage(f)}>
+                    <span className="font-semibold uppercase">{f}</span>
+                    <span className="ms-auto text-xs text-muted">{t(`exportAs.${f}`)}</span>
+                  </DropdownMenu.Item>
+                ))}
+                <DropdownMenu.Item className={menuItem} onSelect={exportJson}>
+                  <span className="font-semibold uppercase">json</span>
+                  <span className="ms-auto text-xs text-muted">{t("exportAs.json")}</span>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
           <Button variant="primary" size="sm" onClick={save} disabled={saving}>
             <Save className="h-4 w-4" aria-hidden />
             {t("save")}

@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "System101 — معمل هندسة البرمجيات التفاعلي",
-    "description": "اتعلّم System Design وهندسة الـ Backend وانت شايف الأنظمة الحقيقية بتتحرك خطوة بخطوة. بالعربي والإنجليزي."
+    "title": "System101 — اتعلّم System Design واستعد لإنترفيو السيستم ديزاين",
+    "description": "كورس System Design تفاعلي ومجاني وتحضير للإنترفيو. شوف الأنظمة الحقيقية بتشتغل 3D، اتمرّن على 20 مشكلة System Design من مبتدئ لـ Architect، وابني تصميمك في الـ Design Lab. بالعربي والإنجليزي."
   },
   "brand": {
-    "tagline": "أنظمة معقدة، بتعلّم بسيط."
+    "tagline": "أنظمة معقدة، بتعلّم بسيط.",
+    "builtBy": "اتعمل بإيد"
   },
   "nav": {
     "learn": "اتعلّم",
@@ -20,7 +21,8 @@
     "signIn": "سجّل دخول",
     "signOut": "تسجيل خروج",
     "account": "حسابك",
-    "xp": "{xp} XP"
+    "xp": "{xp} XP",
+    "github": "مفتوح المصدر على GitHub"
   },
   "theme": {
     "toggle": "غيّر الثيم",
@@ -233,9 +235,21 @@
     "newFrom": "جديد من قالب",
     "noDesigns": "مفيش تصميمات محفوظة لسه.",
     "deleted": "التصميم اتمسح",
-    "export": "Export JSON",
+    "export": "تصدير",
     "untitled": "تصميم من غير اسم",
-    "mobileNote": "الـ Lab أحسن على شاشة أكبر."
+    "mobileNote": "الـ Lab أحسن على شاشة أكبر.",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "fitView": "اعرض التصميم كله",
+    "panHint": "دوس Space واسحب علشان تتحرك · اعمل Scroll للتكبير والتصغير",
+    "exportAs": {
+      "png": "صورة",
+      "svg": "Vector",
+      "pdf": "ملف PDF",
+      "json": "ملف التصميم"
+    },
+    "exportFailed": "مقدرناش نصدّر التصميم. جرّب تاني.",
+    "seoDescription": "أداة System Design مجانية أونلاين: حط Load balancers و Caches وداتابيز و Queues، اعمل Simulation للترافيك والأعطال، وصدّر الـ Architecture diagram كـ PNG أو SVG أو PDF."
   },
   "challenges": {
     "title": "التحديات",
@@ -268,7 +282,24 @@
     "allowed": "تقدر تضيف",
     "anonymous": "مهندس مجهول",
     "emptyBoard": "كن أول واحد: اكسب نجمة علشان تظهر هنا.",
-    "reset": "ابدأ من الأول"
+    "reset": "ابدأ من الأول",
+    "chooseLevel": "اختار مستواك",
+    "allLevels": "كل المستويات",
+    "levels": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "senior": "Senior",
+      "lead": "Team lead",
+      "architect": "Architect"
+    },
+    "levelBlurb": {
+      "beginner": "فكرة واحدة في المرة: زوّد القدرة، حط Cache، حط CDN، حط Queue.",
+      "intermediate": "اجمع الـ Patterns: Replicas، كتابة Async، Gateways — وخلي الـ Latency تحت السيطرة.",
+      "senior": "استحمل الأعطال. كل تحدي هنا بيوقّع ماكينة ومستنيك تفضل شغال.",
+      "lead": "قرارات وسط ميزانية: قلّل التكلفة، حافظ على الاعتمادية، وأثبت ده بالأرقام.",
+      "architect": "صمّم أنظمة كاملة من الصفر تقريبًا، على نطاق كبير، تستحمل الأعطال وفي حدود الميزانية."
+    },
+    "seoTitle": "تمارين ومشاكل System Design"
   },
   "account": {
     "title": "حسابك",
@@ -308,12 +339,6 @@
       "errors": "الأخطاء",
       "p95": "p95"
     },
-    "stats": {
-      "lessons": "درس",
-      "components": "Component ثلاثي الأبعاد",
-      "challenges": "تحديات",
-      "languages": "لغات"
-    },
     "waysTitle": "أربع طرق تتقن بيها الأنظمة",
     "waysSubtitle": "شوفه، ابنيه، اكسره — وقريب، دافع عنه في انترفيو.",
     "ways": {
@@ -347,6 +372,24 @@
     "ctaTitle": "ابدأ ببلاش. وتقدّمك محفوظ على طول.",
     "ctaBody": "سجّل بـ Google علشان تفتح كل الدروس والـ Design Lab والتحديات. من غير كريديت كارد، أبدًا.",
     "ctaButton": "اعمل حسابك المجاني",
-    "ctaSecondary": "جرّب درس مجاني الأول"
+    "ctaSecondary": "جرّب درس مجاني الأول",
+    "liveStats": {
+      "online": "أونلاين دلوقتي",
+      "visitors": "إجمالي الزوار",
+      "solved": "تحديات اتحلّت"
+    }
+  },
+  "seo": {
+    "guideEyebrow": "دليل الإنترفيو",
+    "problemsEyebrow": "تمارين",
+    "contents": "المحتوى",
+    "faq": "أسئلة شائعة",
+    "ctaTitle": "اتمرّن على مشاكل حقيقية",
+    "ctaBody": "20 مشكلة System Design عليها تقييم، من مبتدئ لـ Architect.",
+    "ctaButton": "شوف المشاكل",
+    "teaches": "هتتمرّن على:",
+    "readGuide": "اقرا دليل إنترفيو الـ System Design ←",
+    "footerGuide": "دليل إنترفيو الـ System Design",
+    "footerProblems": "تمارين System Design"
   }
 }

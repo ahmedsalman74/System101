@@ -5,6 +5,7 @@ import { UserMenu } from "@/components/auth/UserMenu";
 import { Logo } from "./Logo";
 import { LocaleSwitch, SearchTrigger, ThemeToggle } from "./Controls";
 import { NavLinks } from "./NavLinks";
+import { GitHubLink } from "./SocialIcons";
 import { cn } from "@/lib/utils";
 
 export function TopBar({ start, className }: { start?: ReactNode; className?: string }) {
@@ -18,6 +19,7 @@ export function TopBar({ start, className }: { start?: ReactNode; className?: st
       <NavLinks className="ms-4 hidden xl:flex" />
       <div className="ms-auto flex items-center gap-2">
         <SearchTrigger className="w-10 justify-center md:w-56 md:justify-start" />
+        <GitHubLink label={t("github")} className="hidden sm:flex" />
         <LocaleSwitch />
         <ThemeToggle />
         <UserMenu />

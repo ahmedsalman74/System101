@@ -1,10 +1,11 @@
 {
   "meta": {
-    "title": "System101 — The interactive engineering lab",
-    "description": "Learn system design and backend engineering by watching real architectures move, step by step. In English and Arabic."
+    "title": "System101 — Learn system design and ace the system design interview",
+    "description": "Free, interactive system design course and interview prep. Watch real architectures run in 3D, practice 20 system design problems from beginner to architect, and build your own in the Design Lab. In English and Arabic."
   },
   "brand": {
-    "tagline": "Complex systems. Simple learning."
+    "tagline": "Complex systems. Simple learning.",
+    "builtBy": "Built by"
   },
   "nav": {
     "learn": "Learn",
@@ -20,7 +21,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "account": "Your account",
-    "xp": "{xp} XP"
+    "xp": "{xp} XP",
+    "github": "Open source on GitHub"
   },
   "theme": {
     "toggle": "Switch theme",
@@ -233,9 +235,21 @@
     "newFrom": "New from template",
     "noDesigns": "No saved designs yet.",
     "deleted": "Design deleted",
-    "export": "Export JSON",
+    "export": "Export",
     "untitled": "Untitled design",
-    "mobileNote": "The Lab works best on a larger screen."
+    "mobileNote": "The Lab works best on a larger screen.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitView": "Fit to design",
+    "panHint": "Hold Space and drag to move around · scroll to zoom",
+    "exportAs": {
+      "png": "Image",
+      "svg": "Vector",
+      "pdf": "Document",
+      "json": "Design file"
+    },
+    "exportFailed": "Couldn't export the design. Try again.",
+    "seoDescription": "Free online system design tool: drag in load balancers, caches, databases and queues, simulate traffic and failures, and export your architecture diagram as PNG, SVG or PDF."
   },
   "challenges": {
     "title": "Challenges",
@@ -268,7 +282,24 @@
     "allowed": "You can add",
     "anonymous": "Anonymous engineer",
     "emptyBoard": "Be the first: earn a star to get on the board.",
-    "reset": "Start over"
+    "reset": "Start over",
+    "chooseLevel": "Choose your level",
+    "allLevels": "All levels",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "senior": "Senior",
+      "lead": "Team lead",
+      "architect": "Architect"
+    },
+    "levelBlurb": {
+      "beginner": "One idea at a time: add capacity, add a cache, add a CDN, add a queue.",
+      "intermediate": "Combine patterns: replicas, async writes, gateways — and keep latency in check.",
+      "senior": "Survive failures. Every challenge here kills a machine and expects you to stay up.",
+      "lead": "Trade-offs under a budget: cut cost, keep reliability, prove it with numbers.",
+      "architect": "Design whole systems from little or nothing, at large scale, failure-proof and on budget."
+    },
+    "seoTitle": "System design practice problems and challenges"
   },
   "account": {
     "title": "Your account",
@@ -308,12 +339,6 @@
       "errors": "Errors",
       "p95": "p95"
     },
-    "stats": {
-      "lessons": "lessons",
-      "components": "3D components",
-      "challenges": "challenges",
-      "languages": "languages"
-    },
     "waysTitle": "Four ways to master systems",
     "waysSubtitle": "Watch it, build it, break it — and soon, defend it in an interview.",
     "ways": {
@@ -347,6 +372,24 @@
     "ctaTitle": "Start free. Keep your progress forever.",
     "ctaBody": "Sign in with Google to unlock every lesson, the Design Lab and challenges. No credit card, ever.",
     "ctaButton": "Create your free account",
-    "ctaSecondary": "Try a free lesson first"
+    "ctaSecondary": "Try a free lesson first",
+    "liveStats": {
+      "online": "Online now",
+      "visitors": "Total visitors",
+      "solved": "Challenges solved"
+    }
+  },
+  "seo": {
+    "guideEyebrow": "Interview guide",
+    "problemsEyebrow": "Practice problems",
+    "contents": "Contents",
+    "faq": "Frequently asked questions",
+    "ctaTitle": "Practise on real problems",
+    "ctaBody": "20 graded system design problems, from beginner to architect.",
+    "ctaButton": "See the problems",
+    "teaches": "What you'll practise:",
+    "readGuide": "Read the system design interview guide →",
+    "footerGuide": "System design interview guide",
+    "footerProblems": "System design problems"
   }
 }

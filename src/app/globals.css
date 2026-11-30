@@ -1,99 +1,100 @@
 @import "tailwindcss";
 
 /*
- * System101 design tokens — "Graphite Lab".
+ * System101 design tokens — "Ember".
  * Source of truth: design-system/MASTER.md. Components use the semantic
  * Tailwind colors below (bg-surface, text-muted, border-line …), never raw hex.
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* "Blueprint Ember": warm graphite, paper, one signal orange, dot-grid stage. */
 :root,
 :root[data-theme="light"] {
-  --bg: #f3f5f9;
-  --bg-glow: #e9e6ff;
-  --surface: #ffffff;
-  --surface-2: #eef1f6;
-  --line: #dde3ec;
-  --line-strong: #c3ccd8;
-  --fg: #131821;
-  --muted: #566173;
-  --primary: #5a48e0;
-  --primary-fill: #5a48e0;
-  --primary-on: #ffffff;
-  --primary-soft: #ebe8ff;
-  --concept: #09658f;
-  --concept-fill: #ddf1fb;
-  --warning: #9a5600;
-  --warning-fill: #fff0d6;
-  --failure: #b02f2f;
-  --failure-fill: #fde4e4;
-  --success: #0a6f4c;
-  --success-fill: #dbf5e9;
-  --ring: #5a48e0;
-  --shadow: 0 1px 2px rgba(19, 24, 33, 0.06), 0 10px 30px -14px rgba(19, 24, 33, 0.22);
-  --shadow-float: 0 12px 32px -10px rgba(19, 24, 33, 0.28), 0 2px 6px rgba(19, 24, 33, 0.08);
+  --bg: #f4f1ea;
+  --bg-glow: #fde3cc;
+  --surface: #fffefb;
+  --surface-2: #efece5;
+  --line: #e2ded4;
+  --line-strong: #c9c4b8;
+  --fg: #14130f;
+  --muted: #5f5c55;
+  --primary: #a14a00;
+  --primary-fill: #ff8a1f;
+  --primary-on: #160b02;
+  --primary-soft: #fde6d2;
+  --concept: #0b5f8a;
+  --concept-fill: #dcecf6;
+  --warning: #8f4f00;
+  --warning-fill: #fdebcc;
+  --failure: #ac2f22;
+  --failure-fill: #fbe2dd;
+  --success: #0b6a47;
+  --success-fill: #d9f1e5;
+  --ring: #c25a00;
+  --shadow: 0 1px 2px rgba(20, 19, 15, 0.05), 0 10px 30px -14px rgba(20, 19, 15, 0.2);
+  --shadow-float: 0 12px 32px -10px rgba(20, 19, 15, 0.26), 0 2px 6px rgba(20, 19, 15, 0.08);
 
   /* 3D materials (mid tones; faces are lit/shaded from these) */
-  --mat-compute: #7462f5;
-  --mat-data: #36aee6;
-  --mat-network: #f2a032;
-  --mat-client: #98a4b5;
-  --mat-queue: #2fc58c;
-  --mat-down: #ee6262;
-  --stage: #e8ecf3;
-  --stage-tile: #f1f4f9;
-  --stage-line: #d6dde8;
-  --slab-top: #ffffff;
-  --slab-left: #dde3ec;
-  --slab-right: #c9d1dd;
-  --iso-edge: rgba(19, 24, 33, 0.22);
-  --iso-shadow: rgba(19, 24, 33, 0.16);
-  --wire: #9aa6b6;
+  --mat-compute: #fb8a24;
+  --mat-data: #3d93e0;
+  --mat-network: #9b958a;
+  --mat-client: #77736b;
+  --mat-queue: #2fb47e;
+  --mat-down: #e5533f;
+  --stage: #ece9e1;
+  --stage-tile: #f3f1eb;
+  --stage-line: #dcd8cd;
+  --slab-top: #fffefb;
+  --slab-left: #e2ded4;
+  --slab-right: #cfcabe;
+  --iso-edge: rgba(20, 19, 15, 0.22);
+  --iso-shadow: rgba(20, 19, 15, 0.16);
+  --wire: #a29d92;
 
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0d1015;
-  --bg-glow: #1b1640;
-  --surface: #141920;
-  --surface-2: #1c222b;
-  --line: #262e39;
-  --line-strong: #3a4452;
-  --fg: #e8edf4;
-  --muted: #9aa6b4;
-  --primary: #a497ff;
-  --primary-fill: #6d5df0;
-  --primary-on: #ffffff;
-  --primary-soft: #221d45;
-  --concept: #6cccf5;
-  --concept-fill: #11303e;
-  --warning: #ffc164;
-  --warning-fill: #3a2b12;
-  --failure: #ff8585;
-  --failure-fill: #3c1a1d;
-  --success: #55e2aa;
-  --success-fill: #0f3326;
-  --ring: #a497ff;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.7);
-  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --bg: #0f0e0d;
+  --bg-glow: #24140a;
+  --surface: #171513;
+  --surface-2: #201d1a;
+  --line: #2b2723;
+  --line-strong: #403a34;
+  --fg: #ede7dd;
+  --muted: #a39b8f;
+  --primary: #ff9a3c;
+  --primary-fill: #ff8a1f;
+  --primary-on: #160b02;
+  --primary-soft: #33200f;
+  --concept: #6cc3f2;
+  --concept-fill: #10283a;
+  --warning: #ffc15c;
+  --warning-fill: #33260c;
+  --failure: #ff8b7d;
+  --failure-fill: #3a1813;
+  --success: #52dca3;
+  --success-fill: #0e3024;
+  --ring: #ff9a3c;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.75);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04);
 
-  --mat-compute: #7b68ff;
-  --mat-data: #3fb6ec;
-  --mat-network: #f5a83a;
-  --mat-client: #8693a6;
-  --mat-queue: #36d398;
-  --mat-down: #f26d6d;
-  --stage: #10151b;
-  --stage-tile: #151b23;
-  --stage-line: #1f2731;
-  --slab-top: #2c3440;
-  --slab-left: #212832;
-  --slab-right: #1a2029;
-  --iso-edge: rgba(0, 0, 0, 0.45);
-  --iso-shadow: rgba(0, 0, 0, 0.45);
-  --wire: #4b5668;
+  --mat-compute: #ff8a1f;
+  --mat-data: #4aa3ee;
+  --mat-network: #8f8a80;
+  --mat-client: #6b6861;
+  --mat-queue: #34c48b;
+  --mat-down: #f0604c;
+  --stage: #12100f;
+  --stage-tile: #181614;
+  --stage-line: #25211d;
+  --slab-top: #2e2a26;
+  --slab-left: #23201c;
+  --slab-right: #1b1916;
+  --iso-edge: rgba(0, 0, 0, 0.5);
+  --iso-shadow: rgba(0, 0, 0, 0.5);
+  --wire: #4d4b47;
 
   color-scheme: dark;
 }
@@ -122,7 +123,7 @@
   --color-ring: var(--ring);
 
   --font-sans: var(--font-inter), var(--font-readex), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-readex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-readex), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-arabic: var(--font-readex), var(--font-inter), sans-serif;
 
@@ -150,10 +151,15 @@ html[lang="ar"] .font-display {
 }
 
 /* App background: flat, with one soft brand glow at the top */
+/* App background: blueprint dot grid that fades out, plus one warm glow */
 .bg-app {
   background-color: var(--bg);
-  background-image: radial-gradient(1200px 420px at 50% -180px, var(--bg-glow), transparent 70%);
-  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(1100px 420px at 50% -200px, var(--bg-glow), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1.4px);
+  background-size: 100% 100%, 22px 22px;
+  background-repeat: no-repeat, repeat;
+  background-attachment: scroll, fixed;
 }
 
 :focus-visible {

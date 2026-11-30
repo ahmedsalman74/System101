@@ -2,6 +2,7 @@ import type { L10n, NodeKind } from "@/content/types";
 import { design, edge, node } from "./build";
 import { chaosTest, simulate } from "./simulate";
 import type { Design, SimResult } from "./types";
+import { MORE_CHALLENGES } from "./moreChallenges";
 
 export type Objective =
   | { type: "errors"; max: number }
@@ -10,9 +11,15 @@ export type Objective =
   | { type: "chaos"; max: number }
   | { type: "backlog"; max: number };
 
+/** Difficulty levels, easiest first. */
+export const LEVELS = ["beginner", "intermediate", "senior", "lead", "architect"] as const;
+export type Level = (typeof LEVELS)[number];
+
 export interface Challenge {
   id: string;
+  /** Position in the full list (1-based), assigned from LEVELS order. */
   number: number;
+  level: Level;
   title: L10n;
   /** The incident, told as a story. */
   story: L10n;
@@ -29,10 +36,10 @@ export interface Challenge {
 
 const CORE: NodeKind[] = ["server", "loadbalancer", "cache", "database"];
 
-export const CHALLENGES: Challenge[] = [
+const ORIGINAL: Omit<Challenge, "number">[] = [
   {
     id: "black-friday",
-    number: 1,
+    level: "intermediate",
     title: { en: "Black Friday", ar: "Black Friday" },
     story: {
       en: "The sale just went live. Traffic jumped to 4,500 requests per second and your single server is melting. The database can only take 2,000 queries per second.",
@@ -63,7 +70,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: "slow-homepage",
-    number: 2,
+    level: "beginner",
     title: { en: "The slow homepage", ar: "الصفحة الرئيسية البطيئة" },
     story: {
       en: "6,000 visitors a second all load the same homepage. Five app servers cope fine, but every request runs the same heavy query and the database is drowning.",
@@ -95,7 +102,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: "email-backlog",
-    number: 3,
+    level: "beginner",
     title: { en: "The welcome-email jam", ar: "زحمة إيميلات الترحيب" },
     story: {
       en: "Every sign-up waits while the API sends a welcome email through a slow worker. At 1,200 sign-ups a second, most requests time out.",
@@ -126,7 +133,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: "no-single-point",
-    number: 4,
+    level: "senior",
     title: { en: "No single point of failure", ar: "ممنوع Single point of failure" },
     story: {
       en: "Everything works — until something dies. Your auditors will kill one instance of every component, one at a time. Make sure users barely notice.",
@@ -159,7 +166,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: "go-global",
-    number: 5,
+    level: "senior",
     title: { en: "Going global", ar: "رايحين Global" },
     story: {
       en: "You launched worldwide. Your users are 160 ms away from the data center and the app feels sluggish everywhere except at home.",
@@ -191,6 +198,11 @@ export const CHALLENGES: Challenge[] = [
     xp: [120, 180, 300],
   },
 ];
+
+/** All challenges, ordered by level (stable within a level), numbered 1…n. */
+export const CHALLENGES: Challenge[] = LEVELS.flatMap((level) =>
+  [...ORIGINAL, ...MORE_CHALLENGES].filter((c) => c.level === level),
+).map((c, i) => ({ ...c, number: i + 1 }));
 
 export function getChallenge(id: string): Challenge | undefined {
   return CHALLENGES.find((c) => c.id === id);

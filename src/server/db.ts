@@ -185,3 +185,42 @@ export async function leaderboard(limit = 10): Promise<{ name: string | null; im
     .all<{ name: string | null; image: string | null; xp: number }>();
   return plain(results);
 }
+
+/* ----------------------------------------------------------- site stats */
+
+/** A visitor counts as "online" if their tab pinged within this window. */
+const ONLINE_WINDOW_S = 120;
+
+export interface SiteStats {
+  online: number;
+  visitors: number;
+  solved: number;
+}
+
+/** Records a heartbeat. Skips the write when the last one is recent. */
+export async function touchVisitor(id: string) {
+  const now = Math.floor(Date.now() / 1000);
+  await (await db())
+    .prepare(
+      `INSERT INTO visitors (id, first_seen, last_seen) VALUES (?1, ?2, ?2)
+       ON CONFLICT(id) DO UPDATE SET last_seen = excluded.last_seen
+       WHERE visitors.last_seen < ?2 - 45`,
+    )
+    .bind(id, now)
+    .run();
+}
+
+export async function siteStats(): Promise<SiteStats> {
+  const now = Math.floor(Date.now() / 1000);
+  const d = await db();
+  const [online, visitors, solved] = await d.batch<{ n: number }>([
+    d.prepare(`SELECT COUNT(*) AS n FROM visitors WHERE last_seen >= ?1`).bind(now - ONLINE_WINDOW_S),
+    d.prepare(`SELECT COUNT(*) AS n FROM visitors`),
+    d.prepare(`SELECT COUNT(*) AS n FROM challenge_results WHERE stars > 0`),
+  ]);
+  return {
+    online: Math.max(1, online.results[0]?.n ?? 0),
+    visitors: visitors.results[0]?.n ?? 0,
+    solved: solved.results[0]?.n ?? 0,
+  };
+}

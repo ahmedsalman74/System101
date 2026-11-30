@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/site";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
 import { t as tx } from "@/content";
@@ -13,7 +14,7 @@ import { LabPreview } from "@/components/lab/LabPreview";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "lab" });
-  return { title: t("title") };
+  return { title: t("title"), description: t("seoDescription"), alternates: alternatesFor(locale, "/lab") };
 }
 
 export default async function LabPage({

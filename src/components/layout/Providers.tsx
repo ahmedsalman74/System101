@@ -8,6 +8,7 @@ import { hydrateProgress, useProgress } from "@/store/progress";
 import { syncProgress } from "@/server/actions";
 import { useTheme } from "@/lib/theme";
 import { CommandMenu } from "./CommandMenu";
+import { Presence } from "./Presence";
 
 /** When signed in: pull account progress once, then push local changes (debounced). */
 function ProgressSync() {
@@ -57,6 +58,7 @@ export function Providers({ children, dir, session }: { children: ReactNode; dir
     <SessionProvider session={session} key={session?.user?.id ?? "anon"}>
       {children}
       <ProgressSync />
+      <Presence />
       <CommandMenu />
       <Toaster
         theme={theme ?? "light"}

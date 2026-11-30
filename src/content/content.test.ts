@@ -108,3 +108,12 @@ describe("ui messages", () => {
     expect(keys(ar).sort()).toEqual(keys(en).sort());
   });
 });
+
+describe("SEO guide", () => {
+  it("links only to lessons that exist", async () => {
+    const { GUIDE, PROBLEMS } = await import("./guide");
+    const { getLesson } = await import("./index");
+    const slugs = [...GUIDE.sections.flatMap((s) => s.lessons ?? []), ...PROBLEMS.classics];
+    expect(slugs.filter((s) => !getLesson(s))).toEqual([]);
+  });
+});

@@ -3,17 +3,21 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { TopBar } from "@/components/layout/TopBar";
 import { Logo } from "@/components/layout/Logo";
+import { BuiltBy, GitHubIcon, REPO_URL } from "@/components/layout/SocialIcons";
 import { HeroCta } from "@/components/landing/HeroCta";
 import { HeroScene } from "@/components/landing/HeroScene";
 import { LessonMini } from "@/components/landing/LessonMini";
+import { LiveStats } from "@/components/landing/LiveStats";
 import { LabPreview } from "@/components/lab/LabPreview";
 import { KindIcon } from "@/components/lab/LabEditor";
 import { Card } from "@/components/ui/primitives";
 import { RichText } from "@/components/ui/RichText";
-import { FREE_LESSONS, getLesson, lessons, modules, orderedLessons, t as tx } from "@/content";
+import { FREE_LESSONS, getLesson, modules, orderedLessons, t as tx } from "@/content";
 import { CATALOG, PALETTE_ORDER } from "@/lab/catalog";
 import { CHALLENGES } from "@/lab/challenges";
 import { cn } from "@/lib/utils";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { abs, REPO, SITE_NAME } from "@/lib/site";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -24,15 +28,42 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const freeSlugs = new Set(orderedLessons.slice(0, FREE_LESSONS).map((l) => l.slug));
   const ch = CHALLENGES[0];
 
-  const stats = [
-    { n: lessons.length, l: t("home.stats.lessons") },
-    { n: PALETTE_ORDER.length, l: t("home.stats.components") },
-    { n: CHALLENGES.length, l: t("home.stats.challenges") },
-    { n: 2, l: t("home.stats.languages") },
-  ];
-
   return (
     <div className="bg-app min-h-dvh">
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            url: abs(`/${locale}`),
+            inLanguage: locale,
+            description: t("meta.description"),
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: abs("/"),
+            logo: abs("/icon.svg"),
+            sameAs: [REPO, "https://x.com/ahmedsalman74_"],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: locale === "ar" ? "System Design تفاعلي" : "Interactive system design course",
+            description: t("meta.description"),
+            url: abs(`/${locale}/learn/${orderedLessons[0].slug}`),
+            inLanguage: ["en", "ar"],
+            isAccessibleForFree: true,
+            educationalLevel: "Beginner to advanced",
+            teaches: ["System design", "System design interviews", "Load balancing", "Caching", "Database replication", "Message queues", "Microservices", "Distributed systems"],
+            provider: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+            offers: { "@type": "Offer", price: 0, priceCurrency: "USD", category: "Free" },
+            hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: "PT10H" },
+          },
+        ]}
+      />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2"
@@ -58,14 +89,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
         <section className="mx-auto max-w-7xl px-4 md:px-6">
           <HeroScene />
-          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.l} className="rounded-2xl border border-line bg-surface px-5 py-4 text-center shadow-card">
-                <dd className="font-display text-3xl font-bold text-fg">{s.n}</dd>
-                <dt className="text-sm text-muted">{s.l}</dt>
-              </div>
-            ))}
-          </dl>
+          <LiveStats />
         </section>
 
         {/* ------------------------------------------------------------ ways */}
@@ -132,7 +156,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </div>
             </Card>
             <Card className="flex flex-col p-6 lg:col-span-2">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl text-white" style={{ background: "var(--mat-compute)" }}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl text-[#160b02]" style={{ background: "var(--mat-compute)" }}>
                 <Bot className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="font-display mt-4 flex items-center gap-2 text-xl font-bold text-fg">
@@ -241,10 +265,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <h2 className="font-display max-w-2xl text-3xl font-bold tracking-tight md:text-4xl">{t("home.ctaTitle")}</h2>
             <p className="mt-3 max-w-xl text-lg leading-8">{t("home.ctaBody")}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/signin?callbackUrl=/learn" className="inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-semibold text-[#2a1f8f] transition hover:brightness-95">
+              <Link href="/signin?callbackUrl=/learn" className="inline-flex h-12 items-center rounded-xl bg-[#160b02] px-5 text-[15px] font-semibold text-[#fff3e6] transition hover:bg-[#2a1608]">
                 {t("home.ctaButton")}
               </Link>
-              <Link href={`/learn/${orderedLessons[0].slug}`} className="inline-flex h-12 items-center rounded-xl border border-white/40 px-5 text-[15px] font-semibold text-primary-on hover:bg-white/10">
+              <Link href={`/learn/${orderedLessons[0].slug}`} className="inline-flex h-12 items-center rounded-xl border border-black/30 px-5 text-[15px] font-semibold text-primary-on hover:bg-black/10">
                 {t("home.ctaSecondary")}
               </Link>
             </div>
@@ -256,8 +280,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:px-6">
           <Logo className="text-base" />
           <p>{t("landing.footer")}</p>
+          <nav className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/system-design-interview" className="hover:text-fg">{t("seo.footerGuide")}</Link>
+            <Link href="/system-design-problems" className="hover:text-fg">{t("seo.footerProblems")}</Link>
+          </nav>
           <Link href="/privacy" className="hover:text-fg">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>
-          <p>{t("brand.tagline")}</p>
+          <div className="flex items-center gap-2">
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label={t("nav.github")} className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-fg hover:border-line-strong">
+              <GitHubIcon className="h-4 w-4" />
+            </a>
+            <BuiltBy prefix={t("brand.builtBy")} />
+          </div>
         </div>
       </footer>
     </div>

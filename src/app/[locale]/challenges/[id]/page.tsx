@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { alternatesFor } from "@/lib/site";
 import { notFound, redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { auth } from "@/auth";
@@ -11,7 +12,7 @@ import { ChallengePlay } from "@/components/challenges/ChallengePlay";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
   const c = getChallenge(id);
-  return c ? { title: tx(c.title, locale) } : {};
+  return c ? { title: tx(c.title, locale), description: tx(c.story, locale), alternates: alternatesFor(locale, `/challenges/${id}`) } : {};
 }
 
 export default async function ChallengePage({ params }: { params: Promise<{ locale: string; id: string }> }) {

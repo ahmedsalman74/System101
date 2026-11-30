@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Maximize, Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useReducedMotion } from "motion/react";
 import type { NodeKind } from "@/content/types";
 import { IsoNode } from "@/components/iso/IsoNode";
 import { layoutToWorld, project, textWidth, wirePath } from "@/engine/iso";
 import type { Design, SimResult } from "@/lab/types";
 
-/** Fixed stage: columns −3…18, rows −8…8. Layout units map straight to screen (64px × 32px). */
+/** Default stage. Layout units map straight to screen (64px × 32px). */
 export const VIEW = { x: -290, y: -390, w: 1540, h: 720 };
-const COL = [-3, 18] as const;
-const ROW = [-8, 8] as const;
+/** Where components may be placed: big enough for large designs. */
+const COL = [-24, 48] as const;
+const ROW = [-24, 24] as const;
+/** Zoom limits, as viewBox widths. */
+const MIN_W = 320;
+const MAX_W = 9000;
+
+type View = { x: number; y: number; w: number; h: number };
 
 const snap = (v: number, step = 0.5) => Math.round(v / step) * step;
 const clamp = (v: number, [a, b]: readonly [number, number]) => Math.max(a, Math.min(b, v));
@@ -29,15 +37,23 @@ interface Props {
   onConnect: (from: string, to: string) => void;
   onDropKind: (kind: NodeKind, at: [number, number]) => void;
   ariaLabel: string;
+  /** Editor only: pan (Space + drag, middle mouse, touch), zoom (wheel, buttons, keys). */
+  navigable?: boolean;
 }
 
 const pct = (u: number) => `${Math.round(u * 100)}%`;
 
-export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onMove, onConnect, onDropKind, ariaLabel }: Props) {
+export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onMove, onConnect, onDropKind, ariaLabel, navigable = false }: Props) {
+  const tl = useTranslations("lab");
   const svgRef = useRef<SVGSVGElement>(null);
   const reduce = useReducedMotion();
   const [drag, setDrag] = useState<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
   const [wire, setWire] = useState<{ from: string; x: number; y: number } | null>(null);
+  // Camera: null = auto-fit to the design; set once the user pans or zooms.
+  const [cam, setCam] = useState<View | null>(null);
+  const [space, setSpace] = useState(false);
+  const pan = useRef<{ x: number; y: number; view: View; scale: number } | null>(null);
+  const [panning, setPanning] = useState(false);
 
   const toSvg = (clientX: number, clientY: number) => {
     const svg = svgRef.current!;
@@ -62,6 +78,7 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
 
   // ---------- pointer handling
   const onNodeDown = (e: ReactPointerEvent, id: string) => {
+    if (wantsPan(e)) return; // let the stage start a pan
     e.stopPropagation();
     const p = toSvg(e.clientX, e.clientY);
     svgRef.current?.setPointerCapture(e.pointerId);
@@ -83,6 +100,11 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
   };
 
   const onMoveEvt = (e: ReactPointerEvent) => {
+    if (pan.current) {
+      const p = pan.current;
+      setCam({ ...p.view, x: p.view.x - (e.clientX - p.x) * p.scale, y: p.view.y - (e.clientY - p.y) * p.scale });
+      return;
+    }
     if (!drag && !wire) return;
     const p = toSvg(e.clientX, e.clientY);
     if (wire) setWire({ ...wire, x: p.x, y: p.y });
@@ -97,6 +119,11 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
   };
 
   const onUp = (e: ReactPointerEvent) => {
+    if (pan.current) {
+      pan.current = null;
+      setPanning(false);
+      return;
+    }
     if (wire) {
       const p = toSvg(e.clientX, e.clientY);
       const target = nodeAt(p.x, p.y);
@@ -165,13 +192,12 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
     return () => cancelAnimationFrame(raf);
   }, [packets, playing, reduce]);
 
-  // ---------- floor grid
+  // ---------- floor grid (large, so panning never reaches the edge)
   const floor = useMemo(() => {
     const lines: string[] = [];
-    for (let c = COL[0] - 1; c <= COL[1] + 1; c += 1) {
-      const a = { x: c * 64, y: ROW[0] * 32 - 40 };
-      lines.push(`M ${a.x - 300} ${a.y - 150} L ${a.x + 900} ${a.y + 450}`);
-      lines.push(`M ${a.x + 300} ${a.y - 150} L ${a.x - 900} ${a.y + 450}`);
+    for (let x = -6000; x <= 8000; x += 64) {
+      lines.push(`M ${x - 7000} -3500 L ${x + 7000} 3500`);
+      lines.push(`M ${x + 7000} -3500 L ${x - 7000} 3500`);
     }
     return lines.join(" ");
   }, []);
@@ -179,7 +205,7 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
   // Fit the view to the design (with room around it to drop new components).
   // Recomputed when components are added/removed or a drag ends — never mid-drag.
   const [fitKey, setFitKey] = useState(0);
-  const view = useMemo(() => {
+  const fit = useMemo<View>(() => {
     if (!design.nodes.length) return VIEW;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const n of design.nodes) {
@@ -195,6 +221,82 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
     return { x: cx - w / 2, y: cy - h / 2, w, h };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design.nodes.length, fitKey]);
+  const view = cam ?? fit;
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  });
+  const zoomPct = Math.round((fit.w / view.w) * 100);
+
+  /** Zoom by `k` (>1 zooms out) around an SVG point (default: center). */
+  const zoomBy = useCallback((k: number, at?: { x: number; y: number }) => {
+    const v = viewRef.current;
+    const w = Math.max(MIN_W, Math.min(MAX_W, v.w * k));
+    const f = w / v.w;
+    const c = at ?? { x: v.x + v.w / 2, y: v.y + v.h / 2 };
+    const next = { x: c.x - (c.x - v.x) * f, y: c.y - (c.y - v.y) * f, w, h: v.h * f };
+    viewRef.current = next;
+    setCam(next);
+  }, []);
+
+  const panBy = useCallback((fx: number, fy: number) => {
+    const v = viewRef.current;
+    setCam({ ...v, x: v.x + v.w * fx, y: v.y + v.h * fy });
+  }, []);
+
+  // Space held = pan mode (ignored while typing in a field).
+  useEffect(() => {
+    if (!navigable) return;
+    const typing = (t: EventTarget | null) =>
+      t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+    const down = (e: KeyboardEvent) => {
+      if (e.code === "Space" && !typing(e.target)) {
+        e.preventDefault();
+        setSpace(true);
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code === "Space") setSpace(false);
+    };
+    const blur = () => setSpace(false);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+    };
+  }, [navigable]);
+
+  // Wheel / trackpad pinch = zoom around the cursor.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!navigable || !svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+      zoomBy(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), { x: p.x, y: p.y });
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  }, [navigable, zoomBy]);
+
+  function wantsPan(e: ReactPointerEvent) {
+    return navigable && (space || e.button === 1);
+  }
+
+  const startPan = (e: ReactPointerEvent) => {
+    const svg = svgRef.current!;
+    const r = svg.getBoundingClientRect();
+    const v = viewRef.current;
+    pan.current = { x: e.clientX, y: e.clientY, view: v, scale: Math.max(v.w / r.width, v.h / r.height) };
+    svg.setPointerCapture(e.pointerId);
+    setPanning(true);
+  };
 
   const sorted = [...design.nodes].sort((a, b) => {
     const wa = layoutToWorld(a.at), wb = layoutToWorld(b.at);
@@ -205,21 +307,52 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
   const byId = new Map(design.nodes.map((n) => [n.id, n]));
 
   return (
+    <>
     <svg
       ref={svgRef}
+      data-lab-canvas=""
+      tabIndex={navigable ? 0 : undefined}
       viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
       preserveAspectRatio="xMidYMid meet"
       role="application"
       aria-label={ariaLabel}
       direction="ltr"
       className="h-full w-full touch-none select-none"
-      style={{ cursor: tool === "connect" ? "crosshair" : drag ? "grabbing" : "default" }}
-      onPointerDown={() => onSelect(null)}
+      style={{
+        cursor: panning ? "grabbing" : space ? "grab" : tool === "connect" ? "crosshair" : drag ? "grabbing" : "default",
+      }}
+      onPointerDown={(e) => {
+        if (wantsPan(e) || (navigable && e.pointerType === "touch")) {
+          e.preventDefault();
+          startPan(e);
+          return;
+        }
+        onSelect(null);
+      }}
+      onKeyDown={(e) => {
+        if (!navigable || e.target !== e.currentTarget) return;
+        const k: Record<string, () => void> = {
+          ArrowLeft: () => panBy(-0.1, 0),
+          ArrowRight: () => panBy(0.1, 0),
+          ArrowUp: () => panBy(0, -0.1),
+          ArrowDown: () => panBy(0, 0.1),
+          "+": () => zoomBy(0.8),
+          "=": () => zoomBy(0.8),
+          "-": () => zoomBy(1.25),
+          "0": () => setCam(null),
+        };
+        if (k[e.key]) {
+          e.preventDefault();
+          k[e.key]();
+        }
+      }}
       onPointerMove={onMoveEvt}
       onPointerUp={onUp}
       onPointerCancel={() => {
         setDrag(null);
         setWire(null);
+        pan.current = null;
+        setPanning(false);
       }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
@@ -244,9 +377,10 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
           <stop offset="1" style={{ stopColor: "var(--mat-down)" }} />
         </radialGradient>
       </defs>
-      <rect x={-3000} y={-3000} width={6000} height={6000} fill="transparent" />
-      <path d={floor} stroke="var(--stage-line)" strokeWidth={1} fill="none" pointerEvents="none" />
+      <rect x={-20000} y={-20000} width={40000} height={40000} fill="transparent" data-export="skip" />
+      <path d={floor} stroke="var(--stage-line)" strokeWidth={1} fill="none" pointerEvents="none" data-export="skip" />
 
+      <g data-export="content">
       {/* wires */}
       <g fill="none" strokeLinecap="round">
         {design.edges.map((e) => {
@@ -302,7 +436,7 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
         return (
           <g key={n.id} onPointerDown={(e) => onNodeDown(e, n.id)} style={{ cursor: tool === "connect" ? "crosshair" : "grab" }}>
             {sel && (
-              <ellipse cx={b.x} cy={b.y} rx={62} ry={31} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" />
+              <ellipse cx={b.x} cy={b.y} rx={62} ry={31} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" data-export="skip" />
             )}
             <IsoNode kind={n.kind} gx={w.gx} gy={w.gy} state={r?.state ?? "idle"} />
             {inst > 1 && (
@@ -346,6 +480,7 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
             {sel && tool === "move" && (
               <g
                 transform={`translate(${b.x + 54} ${b.y - 18})`}
+                data-export="skip"
                 onPointerDown={(e) => onPortDown(e, n.id)}
                 style={{ cursor: "crosshair" }}
               >
@@ -357,8 +492,10 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
         );
       })}
 
+      </g>
+
       {/* packets */}
-      <g pointerEvents="none">
+      <g pointerEvents="none" data-export="skip">
         {packets.map((p) => (
           <g
             key={p.key}
@@ -373,5 +510,23 @@ export function LabCanvas({ design, sim, tool, selection, playing, onSelect, onM
         ))}
       </g>
     </svg>
+    {navigable && (
+      <div title={tl("panHint")} className="absolute end-3 top-1/2 flex -translate-y-1/2 flex-col items-center gap-1 rounded-2xl border border-line bg-surface/95 p-1 shadow-float backdrop-blur">
+        <button type="button" className={zoomBtn} onClick={() => zoomBy(0.8)} aria-label={tl("zoomIn")} title={`${tl("zoomIn")} (+)`}>
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+        <span className="font-mono text-[11px] tabular-nums text-muted" aria-live="polite">{zoomPct}%</span>
+        <button type="button" className={zoomBtn} onClick={() => zoomBy(1.25)} aria-label={tl("zoomOut")} title={`${tl("zoomOut")} (-)`}>
+          <Minus className="h-4 w-4" aria-hidden />
+        </button>
+        <span className="my-0.5 h-px w-6 bg-line" aria-hidden />
+        <button type="button" className={zoomBtn} onClick={() => setCam(null)} aria-label={tl("fitView")} title={`${tl("fitView")} (0)`}>
+          <Maximize className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+    )}
+    </>
   );
 }
+
+const zoomBtn = "flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-fg transition-colors hover:bg-surface-2";

@@ -262,6 +262,7 @@ export function LabEditor({ initial, allowed, fixedTraffic, side, title, actions
             onConnect={connect}
             onDropKind={(k, at) => addNode(k, at)}
             ariaLabel={t("title")}
+            navigable
           />
 
           {/* tools */}

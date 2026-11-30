@@ -1,4 +1,9 @@
-# System101 Design System — "Graphite Lab"
+# System101 Design System — "Blueprint Ember"
+
+> Warm graphite (dark is the default theme), paper-white light mode, one signal
+> orange, display font Bricolage Grotesque, Readex Pro for Arabic. No purple.
+> Inspired by quiet dark product sites, but our own: the dot-grid "blueprint"
+> background and the 3D isometric components are the signature.
 
 System101's own visual identity. Tokens live in `src/app/globals.css` and
 are mirrored in `tokens.json`. Components use the semantic Tailwind names
@@ -16,11 +21,11 @@ keep the experience, not the look.)
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f3f5f9` | `#0d1015` | App background (`bg-app` adds one soft violet glow at the top) |
+| `--bg` | `#f4f1ea` | `#0f0e0d` | App background (`bg-app` adds a blueprint dot grid and one warm glow at the top) |
 | `--surface` / `--surface-2` | `#ffffff` / `#eef1f6` | `#141920` / `#1c222b` | Cards, panels / hover, chips |
 | `--line` / `--line-strong` | `#dde3ec` / `#c3ccd8` | `#262e39` / `#3a4452` | Borders only, never text |
 | `--fg` / `--muted` | `#131821` / `#566173` | `#e8edf4` / `#9aa6b4` | Text |
-| `--primary` | `#5a48e0` | `#a497ff` | Brand violet: links, icons, current step |
+| `--primary` | `#a14a00` | `#ff9a3c` | Brand signal orange (text): links, icons, current step. Fill `--primary-fill` `#ff8a1f` with `--primary-on` `#160b02` |
 | `--primary-fill` / `-on` | `#5a48e0` / `#fff` | `#6d5df0` / `#fff` | Primary buttons, play button, active lesson |
 | `--primary-soft` | `#ebe8ff` | `#221d45` | Tinted chips, key-idea box |
 | `--concept` / `-fill` | `#09658f` / `#ddf1fb` | `#6cccf5` / `#11303e` | Concept tag |
@@ -36,7 +41,7 @@ right = 68% material + black.
 
 | Material | Light | Dark | Used by |
 |---|---|---|---|
-| `--mat-compute` (violet) | `#7462f5` | `#7b68ff` | server, worker, handshake packets |
+| `--mat-compute` (orange) | `#fb8a24` | `#ff8a1f` | server, worker, handshake packets |
 | `--mat-data` (sky) | `#36aee6` | `#3fb6ec` | database, cache, replication packets |
 | `--mat-network` (amber) | `#f2a032` | `#f5a83a` | load balancer, DNS, CDN, gateway, request packets, overloaded state |
 | `--mat-queue` (mint) | `#2fc58c` | `#36d398` | queue, response packets, recovering state, LEDs |
@@ -101,6 +106,6 @@ Arabic (guide left, explorer right); the diagram stays LTR; ← is "next".
 
 ## Accessibility (checked with axe-core, both themes, both languages)
 
-Text ≥ 4.5:1 · visible 2px violet focus ring · icon buttons labelled ·
+Text ≥ 4.5:1 · visible 2px orange focus ring · icon buttons labelled ·
 diagram `role="img"` with lesson + step · guide text `aria-live="polite"` ·
 targets ≥ 40px.

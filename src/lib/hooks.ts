@@ -17,7 +17,7 @@ export function useMediaQuery(query: string, serverValue = false): boolean {
 /** True when keyboard shortcuts should be ignored (typing, dialogs, modifiers). */
 export function isTypingTarget(e: KeyboardEvent): boolean {
   if (e.ctrlKey || e.metaKey || e.altKey) return true;
-  const el = e.target as HTMLElement | null;
+  const el = e.target instanceof HTMLElement ? e.target : null;
   if (!el) return false;
   if (el.closest("[role=dialog]")) return true;
   const tag = el.tagName;

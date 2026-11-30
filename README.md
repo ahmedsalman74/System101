@@ -1,7 +1,25 @@
 # System101
 
-**Complex systems. Simple learning.** — an interactive engineering lab that
-teaches system design with animated isometric diagrams, in English and Arabic.
+[![CI](https://github.com/ahmedsalman74/System101/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedsalman74/System101/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
+
+**Complex systems. Simple learning.** — a free, open-source lab for learning
+system design and preparing for system design interviews. Watch real
+architectures run as animated 3D isometric diagrams, practice 20 graded
+problems from beginner to architect, and build your own designs in the Design
+Lab. In English and Arabic.
+
+**Live:** https://system101.system101.workers.dev · Built by
+[@ahmedsalman74_](https://x.com/ahmedsalman74_)
+
+- 16 interactive lessons: load balancing, caching, replication, queues,
+  consistent hashing, CAP, microservices, rate limiting, case studies…
+- 20 challenges in five levels: beginner, intermediate, senior, team lead,
+  architect — graded by a simulator (errors, p95, cost, failures).
+- Design Lab: drag-and-drop editor with live traffic simulation, pan (hold
+  Space and drag) and zoom, export to PNG, SVG, PDF or JSON.
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
 npm install
@@ -23,3 +41,4 @@ npm run dev -- -p 3101      # open http://localhost:3101
 - Design system: [design-system/MASTER.md](design-system/MASTER.md)
 - Write a lesson: [docs/ADDING_A_LESSON.md](docs/ADDING_A_LESSON.md)
 - Agent instructions: [CLAUDE.md](CLAUDE.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · License: [MIT](LICENSE)

@@ -50,7 +50,7 @@ docs/                        product + architecture + how to add a lesson
 - Every user-visible string exists in **both** English and Arabic. Arabic is
   friendly Egyptian-leaning Arabic with technical terms kept in English
   (`الـ Load Balancer`), not a literal translation.
-- Identity is "Graphite Lab" (see design-system/MASTER.md): graphite + violet,
+- Identity is "Blueprint Ember" (see design-system/MASTER.md): warm graphite + signal orange (no purple),
   Space Grotesk / Inter / Readex Pro, lit 3D isometric components. Never
   reintroduce the reference site's cream/olive retro-mono look or 2D flat nodes.
 - Use semantic colour tokens (`bg-surface`, `text-muted`, `text-primary` …),

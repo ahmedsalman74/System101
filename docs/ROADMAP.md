@@ -2,7 +2,7 @@
 
 | Phase | Scope | Status |
 |---|---|---|
-| 01 Core platform | Graphite Lab design system, AR/EN + RTL, lesson engine, 3D isometric components | **Done** |
+| 01 Core platform | Blueprint Ember design system, AR/EN + RTL, lesson engine, 3D isometric components | **Done** |
 | 02 Full course v1 | 16 lessons across 9 modules; first 4 free, rest with a free account | **Done** |
 | 03 Design Lab | Drag-and-drop 3D architectures, live traffic simulation, chaos test, save/load/export | **Done** |
 | 04 Challenges | 5 incident challenges, 3-star objectives, server-side scoring, XP, leaderboard | **Done** |
