@@ -28,7 +28,7 @@
     "radix-ui": "^1.8.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-resizable-panels": "^3.0.6",
+    "react-resizable-panels": "^4.25.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
