@@ -157,11 +157,11 @@ export function Player({
 
 /* ---------------------------------------------------------------- stage */
 
-export function Metrics({ lesson, step, className }: { lesson: Lesson; step: Step; className?: string }) {
+export function Metrics({ lesson, step, className, scrollable = false }: { lesson: Lesson; step: Step; className?: string; scrollable?: boolean }) {
   const locale = useLocale();
   if (!lesson.metrics) return null;
-  return (
-    <dl className={cn("flex flex-wrap gap-2", className)}>
+  const list = (
+    <dl className={cn("flex gap-2", scrollable ? "w-max flex-nowrap" : "flex-wrap", !scrollable && className)}>
       {lesson.metrics.map((m) => {
         const value = step.metrics?.[m.id];
         return (
@@ -174,6 +174,14 @@ export function Metrics({ lesson, step, className }: { lesson: Lesson; step: Ste
         );
       })}
     </dl>
+  );
+  // A horizontally scrolling row must be reachable by keyboard.
+  return scrollable ? (
+    <div tabIndex={0} role="region" aria-label={tx(lesson.title, locale)} className={cn("overflow-x-auto", className)}>
+      {list}
+    </div>
+  ) : (
+    list
   );
 }
 

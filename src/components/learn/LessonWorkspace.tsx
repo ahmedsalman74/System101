@@ -25,7 +25,13 @@ function readStepFromUrl(max: number): number | null {
 
 function Handle() {
   return (
-    <PanelResizeHandle className="group relative w-3 shrink-0 cursor-col-resize outline-none">
+    <PanelResizeHandle
+      className="group relative w-3 shrink-0 cursor-col-resize outline-none"
+      aria-label="Resize panels"
+      aria-valuenow={50}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <span className="absolute inset-y-6 start-1/2 w-px -translate-x-1/2 bg-transparent transition-colors group-hover:bg-line-strong group-data-[resize-handle-state=drag]:bg-primary" />
     </PanelResizeHandle>
   );
@@ -214,7 +220,7 @@ export function LessonWorkspace({ slug }: { slug: string }) {
         <main id="content" className="mx-auto flex max-w-3xl flex-col gap-3 px-4 pb-10 pt-5">
           {title}
           <Stage lesson={lesson} step={step} stepIndex={stepIndex} paused={paused} speed={speed} replayKey={replayKey} className="aspect-[4/3] w-full" />
-          <Metrics lesson={lesson} step={step} className="-mx-1 flex-nowrap overflow-x-auto px-1 pb-1" />
+          <Metrics lesson={lesson} step={step} scrollable className="-mx-1 px-1 pb-1" />
           {player}
           {guide}
           {outcomes}
