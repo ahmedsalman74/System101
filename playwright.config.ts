@@ -12,7 +12,8 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    // Google Fonts downloads occasionally fail in CI; retry the build once.
+    command: `(npm run build || npm run build) && npm run start -- -p ${PORT}`,
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

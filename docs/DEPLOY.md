@@ -2,66 +2,50 @@
 
 System101 runs as a Cloudflare Worker (built with OpenNext) with a Cloudflare
 D1 database. Everything fits in the free plan.
+Live: **https://system101.system101.workers.dev**
 
 > GitHub Pages can't host it: Pages only serves static files, and sign-in,
 > saved designs and challenge scoring need a server and a database.
 
-## One-time setup
+## Automatic deploys (Cloudflare Workers Builds)
 
-1. **Sign in to Cloudflare** (opens your browser):
-   ```
-   npx wrangler login
-   ```
-2. **Create the database** and put the printed `database_id` into
-   `wrangler.jsonc` (`d1_databases[0].database_id`):
-   ```
-   npx wrangler d1 create system101
-   npm run db:migrate:remote
-   ```
-3. **Secrets** (never committed):
-   ```
-   npx wrangler secret put AUTH_SECRET          # any long random string
-   npx wrangler secret put AUTH_GOOGLE_ID
-   npx wrangler secret put AUTH_GOOGLE_SECRET
-   ```
-4. **Deploy**:
-   ```
-   npm run deploy
-   ```
-   The URL is `https://system101.system101.workers.dev`.
+The Worker is connected to `ahmedsalman74/System101` in the Cloudflare
+dashboard (Workers & Pages → system101 → Settings → Builds). Every push to
+`master` runs:
 
-## Google sign-in
+1. build: `npx opennextjs-cloudflare build`
+2. deploy: `npx wrangler d1 migrations apply system101 --remote && npx opennextjs-cloudflare deploy`
 
-In https://console.cloud.google.com/apis/credentials → *Create credentials →
-OAuth client ID → Web application*:
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, types, unit tests, build
+and the Playwright + axe suite on every push and pull request. It does not
+deploy.
 
-- Authorized JavaScript origins: `https://system101.system101.workers.dev`
-  and `http://localhost:3101`
+## Google sign-in (configured)
+
+- Google Cloud project **System101** (`system101-516321`), owner
+  ahmedsapry486@gmail.com. Google Auth Platform client **System101 web**,
+  published to production (any Google account; basic `openid email profile`
+  scopes only, so no Google review is needed).
+- Authorized JavaScript origins: `https://system101.system101.workers.dev`,
+  `http://localhost:3101`
 - Authorized redirect URIs:
-  `https://system101.system101.workers.dev/api/auth/callback/google`
-  and `http://localhost:3101/api/auth/callback/google`
+  `https://system101.system101.workers.dev/api/auth/callback/google`,
+  `http://localhost:3101/api/auth/callback/google`
+- Branding: homepage, privacy policy (`/en/privacy`), authorized domain
+  `system101.workers.dev`.
 
-Then set `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` with `wrangler secret put`
-(production) and in `.env.local` (local dev). While the OAuth consent screen
-is in *Testing*, add the Google accounts allowed to sign in as test users, or
-publish the app.
+Worker secrets (never committed): `AUTH_SECRET`, `AUTH_GOOGLE_ID`,
+`AUTH_GOOGLE_SECRET`, set with `npx wrangler secret put NAME`. For local
+development put the same Google values in `.env.local`.
 
-## Automatic deploys from GitHub
+## Setting it up from scratch
 
-The `deploy` job in `.github/workflows/ci.yml` runs on every push to `master`
-after lint, tests, build and e2e pass. It needs two repository secrets:
-
-| Secret | Where to get it |
-|---|---|
-| `CLOUDFLARE_ACCOUNT_ID` | `npx wrangler whoami` |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → *Edit Cloudflare Workers* template, plus **D1: Edit** permission |
-
-```
-gh secret set CLOUDFLARE_ACCOUNT_ID --repo ahmedsalman74/System101
-gh secret set CLOUDFLARE_API_TOKEN --repo ahmedsalman74/System101
-```
-
-Until both secrets exist the deploy job is skipped (the pipeline stays green).
+1. `npx wrangler login`
+2. `npx wrangler d1 create system101`, put the printed `database_id` into
+   `wrangler.jsonc`, then `npm run db:migrate:remote`
+3. `npx wrangler secret put AUTH_SECRET` (any long random string), plus the
+   two Google secrets
+4. `npm run deploy`
 
 ## Local development
 
