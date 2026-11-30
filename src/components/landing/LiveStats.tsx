@@ -14,7 +14,7 @@ export function LiveStats() {
   useEffect(() => {
     let alive = true;
     const load = () =>
-      fetch("/api/stats", { cache: "no-store" })
+      fetch("/api/stats", { cache: "no-store", signal: AbortSignal.timeout(8000) })
         .then((r) => (r.ok ? (r.json() as Promise<SiteStats>) : null))
         .then((s) => alive && s && setStats(s))
         .catch(() => {});

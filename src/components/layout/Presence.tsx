@@ -31,6 +31,7 @@ export function Presence() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
         keepalive: true,
+        signal: AbortSignal.timeout(8000),
       })
         .then((r) => (r.ok ? (r.json() as Promise<SiteStats>) : null))
         .then((s) => s && window.dispatchEvent(new CustomEvent<SiteStats>(EVENT, { detail: s })))
