@@ -81,10 +81,8 @@ export default async function ChallengesPage({ params }: { params: Promise<{ loc
     );
   }
 
-  const results = getChallengeResults(session.user.id);
+  const [results, me, board] = await Promise.all([getChallengeResults(session.user.id), getUser(session.user.id), leaderboard(10)]);
   const stars = Object.fromEntries(results.map((r) => [r.challenge_id, r.stars]));
-  const me = getUser(session.user.id);
-  const board = leaderboard(10);
 
   return (
     <div className="bg-app min-h-dvh">

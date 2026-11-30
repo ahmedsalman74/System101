@@ -11,8 +11,9 @@ next-intl (`/en`, `/ar`) · Motion (`motion/react`) · Radix (`radix-ui`) ·
 cmdk · Sonner · Zustand (persisted progress) · react-resizable-panels ·
 lucide-react · Vitest · Playwright + axe-core.
 
-Auth.js v5 (Google; dev-only demo login) with JWT sessions. Data in Node's built-in
-SQLite via `src/server/db.ts` (one file to swap for PostgreSQL). Server actions in
+Auth.js v5 (Google; dev-only demo login) with JWT sessions. Data in Cloudflare D1
+via `src/server/db.ts` (schema in `migrations/`). Hosted on Cloudflare Workers via
+OpenNext (`wrangler.jsonc`, `docs/DEPLOY.md`). Server actions in
 `src/server/actions.ts`. Setup: `docs/SETUP.md`. Architecture: `docs/ARCHITECTURE.md`.
 
 ## Commands

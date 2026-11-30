@@ -11,6 +11,7 @@ async function requireUser(): Promise<string> {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) throw new Error("Not signed in");
+  await store.ensureUser({ id, email: session.user.email, name: session.user.name, image: session.user.image });
   return id;
 }
 
@@ -48,7 +49,7 @@ export async function syncProgress(rows: store.ProgressRow[]): Promise<store.Pro
       last: Math.max(0, Math.min(50, Math.floor(r.last) || 0)),
       completed: !!r.completed,
     }));
-  if (clean.length) store.saveProgress(userId, clean);
+  if (clean.length) await store.saveProgress(userId, clean);
   return store.getProgress(userId);
 }
 
@@ -59,7 +60,7 @@ export async function listMyDesigns() {
 }
 
 export async function loadMyDesign(id: string) {
-  const row = store.getDesign(await requireUser(), id);
+  const row = await store.getDesign(await requireUser(), id);
   return row ? { id: row.id, name: row.name, design: parseDesign(JSON.parse(row.data)) } : null;
 }
 
@@ -68,12 +69,12 @@ export async function saveMyDesign(id: string | null, raw: unknown): Promise<{ i
   const d = parseDesign(raw);
   if (!d) return { error: "invalid" };
   const designId = id && /^[a-z0-9-]{8,40}$/.test(id) ? id : randomUUID();
-  store.saveDesign(userId, designId, d.name || "Untitled", JSON.stringify(d));
+  await store.saveDesign(userId, designId, d.name || "Untitled", JSON.stringify(d));
   return { id: designId };
 }
 
 export async function deleteMyDesign(id: string) {
-  store.deleteDesign(await requireUser(), id);
+  await store.deleteDesign(await requireUser(), id);
 }
 
 /* ------------------------------------------------------------ challenges */
@@ -89,11 +90,11 @@ export async function submitChallenge(
   // Scored on the server: the client's own evaluation is never trusted.
   const result = evaluate(ch, d);
   const xpGained = result.stars
-    ? store.recordChallenge(userId, ch.id, result.stars, result.score, result.xp, JSON.stringify(d))
+    ? await store.recordChallenge(userId, ch.id, result.stars, result.score, result.xp, JSON.stringify(d))
     : 0;
   const evaluation: Omit<Evaluation, "sim"> = { ...result };
   delete (evaluation as Partial<Evaluation>).sim;
-  return { evaluation, xpGained, totalXp: store.getUser(userId)?.xp ?? 0 };
+  return { evaluation, xpGained, totalXp: (await store.getUser(userId))?.xp ?? 0 };
 }
 
 export async function myChallengeResults() {

@@ -20,7 +20,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ loca
   if (!getChallenge(id)) notFound();
   const session = await auth();
   if (!session?.user) redirect(`/${locale}/signin?callbackUrl=${encodeURIComponent(`/${locale}/challenges/${id}`)}`);
-  const best = getChallengeResults(session.user.id).find((r) => r.challenge_id === id)?.stars ?? 0;
+  const best = (await getChallengeResults(session.user.id)).find((r) => r.challenge_id === id)?.stars ?? 0;
 
   return (
     <div className="bg-app flex min-h-dvh flex-col lg:h-dvh">

@@ -5,12 +5,13 @@
 ```
 npm install
 cp .env.example .env.local      # then fill it in (see below)
+npm run db:migrate:local        # local D1 database
 npm run dev -- -p 3101          # http://localhost:3101
 ```
 
-Node 22.5+ is required (the database uses Node's built-in `node:sqlite`).
-The database file is created automatically at `./data/system101.db`
-(git-ignored). Override with `DATABASE_PATH`.
+Node 22+ is required. The database is Cloudflare D1; locally `next dev` uses
+a local D1 in `.wrangler/` (git-ignored). Create it once with
+`npm run db:migrate:local`. Deploying: see [DEPLOY.md](DEPLOY.md).
 
 ## 2. Google sign-in
 

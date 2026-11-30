@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "system101",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "AUTH_TRUST_HOST": "true"
+  },
+  // Secrets (set with `npx wrangler secret put NAME`, never committed):
+  //   AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "system101",
+      "database_id": "e51cc388-d86d-4f61-950d-8859805222ba",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -25,14 +25,12 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
   if (!session?.user) redirect(`/${locale}/signin?callbackUrl=/${locale}/account`);
   const t = await getTranslations({ locale });
   const uid = session.user.id;
-  const user = getUser(uid);
+  const [user, progress, resultRows, designs] = await Promise.all([getUser(uid), getProgress(uid), getChallengeResults(uid), listDesigns(uid)]);
   const xp = user?.xp ?? 0;
   const level = Math.floor(xp / 250) + 1;
-  const progress = getProgress(uid);
   const done = progress.filter((p) => p.completed).length;
-  const results = Object.fromEntries(getChallengeResults(uid).map((r) => [r.challenge_id, r.stars]));
+  const results = Object.fromEntries(resultRows.map((r) => [r.challenge_id, r.stars]));
   const totalStars = Object.values(results).reduce((a, b) => a + b, 0);
-  const designs = listDesigns(uid);
 
   return (
     <div className="bg-app min-h-dvh">

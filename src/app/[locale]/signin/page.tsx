@@ -54,7 +54,7 @@ export default async function SignInPage({
           </ul>
 
           <div className="mt-7 space-y-3">
-            {googleEnabled ? (
+            {googleEnabled() ? (
               <form action={signInWithGoogle}>
                 <input type="hidden" name="callbackUrl" value={target} />
                 <button type="submit" className={buttonStyles({ variant: "outline", size: "lg", className: "w-full" })}>
@@ -67,7 +67,7 @@ export default async function SignInPage({
                 {t("auth.notConfigured")}
               </p>
             )}
-            {devLoginEnabled && (
+            {devLoginEnabled() && (
               <form action={signInDemo}>
                 <input type="hidden" name="callbackUrl" value={target} />
                 <button type="submit" className={buttonStyles({ variant: "ghost", size: "lg", className: "w-full border-dashed border-line-strong" })}>

@@ -38,7 +38,7 @@ export default async function LabPage({
   }
 
   const { design: designId } = await searchParams;
-  const saved = designId ? getDesign(session.user.id, designId) : undefined;
+  const saved = designId ? await getDesign(session.user.id, designId) : undefined;
   const parsed = saved ? parseDesign(JSON.parse(saved.data)) : null;
   const template = TEMPLATES.find((x) => x.id === "web-app")!;
   const initial = parsed ? { ...parsed, name: saved!.name } : { ...template.design, name: tx(template.name, locale) };
@@ -48,7 +48,7 @@ export default async function LabPage({
       <TopBar />
       <main id="main" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
         <p className="mb-2 rounded-xl bg-warning-fill px-3 py-2 text-xs text-warning lg:hidden">{t("lab.mobileNote")}</p>
-        <LabApp initial={initial} initialId={parsed ? designId! : null} designs={listDesigns(session.user.id)} />
+        <LabApp initial={initial} initialId={parsed ? designId! : null} designs={await listDesigns(session.user.id)} />
       </main>
     </div>
   );

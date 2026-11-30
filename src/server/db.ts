@@ -1,71 +1,24 @@
 import "server-only";
-import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
- * Tiny data layer on Node's built-in SQLite. Everything goes through the
- * functions below, so moving to PostgreSQL later only touches this file.
+ * Data layer on Cloudflare D1 (SQLite). Schema: migrations/*.sql.
+ * - Production: the D1 binding `DB` of the Worker.
+ * - `next dev`: a local D1 provided by wrangler (see next.config.ts);
+ *   create it with `npm run db:migrate:local`.
+ * Everything goes through the functions below, so a different database only
+ * touches this file.
  */
 
-const path = resolve(process.env.DATABASE_PATH ?? "./data/system101.db");
-
-declare global {
-  var __system101Db: DatabaseSync | undefined;
+async function db(): Promise<D1Database> {
+  const { env } = await getCloudflareContext({ async: true });
+  const binding = (env as { DB?: D1Database }).DB;
+  if (!binding) throw new Error("D1 binding `DB` is missing — check wrangler.jsonc");
+  return binding;
 }
 
-function open(): DatabaseSync {
-  mkdirSync(dirname(path), { recursive: true });
-  const db = new DatabaseSync(path);
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      email TEXT UNIQUE,
-      name TEXT,
-      image TEXT,
-      xp INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE TABLE IF NOT EXISTS lesson_progress (
-      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      slug TEXT NOT NULL,
-      reached INTEGER NOT NULL DEFAULT 0,
-      last INTEGER NOT NULL DEFAULT 0,
-      completed INTEGER NOT NULL DEFAULT 0,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-      PRIMARY KEY (user_id, slug)
-    );
-    CREATE TABLE IF NOT EXISTS designs (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      data TEXT NOT NULL,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE INDEX IF NOT EXISTS designs_user ON designs(user_id, updated_at);
-    CREATE TABLE IF NOT EXISTS challenge_results (
-      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      challenge_id TEXT NOT NULL,
-      stars INTEGER NOT NULL,
-      best_score INTEGER NOT NULL,
-      xp_awarded INTEGER NOT NULL DEFAULT 0,
-      design TEXT,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-      PRIMARY KEY (user_id, challenge_id)
-    );
-  `);
-  return db;
-}
-
-/** node:sqlite rows have a null prototype; React can only pass plain objects to the client. */
-const plain = <T,>(rows: T): T => (rows == null ? rows : (JSON.parse(JSON.stringify(rows)) as T));
-
-export function db(): DatabaseSync {
-  globalThis.__system101Db ??= open();
-  return globalThis.__system101Db;
-}
+/** React can only pass plain objects from server to client. */
+const plain = <T,>(v: T): T => (v == null ? v : (JSON.parse(JSON.stringify(v)) as T));
 
 /* ---------------------------------------------------------------- users */
 
@@ -77,17 +30,27 @@ export interface UserRow {
   xp: number;
 }
 
-export function upsertUser(u: { id: string; email?: string | null; name?: string | null; image?: string | null }) {
-  db()
+export async function upsertUser(u: { id: string; email?: string | null; name?: string | null; image?: string | null }) {
+  await (await db())
     .prepare(
-      `INSERT INTO users (id, email, name, image) VALUES (?, ?, ?, ?)
+      `INSERT INTO users (id, email, name, image) VALUES (?1, ?2, ?3, ?4)
        ON CONFLICT(id) DO UPDATE SET email = excluded.email, name = excluded.name, image = excluded.image`,
     )
-    .run(u.id, u.email ?? null, u.name ?? null, u.image ?? null);
+    .bind(u.id, u.email ?? null, u.name ?? null, u.image ?? null)
+    .run();
 }
 
-export function getUser(id: string): UserRow | undefined {
-  return plain(db().prepare(`SELECT id, email, name, image, xp FROM users WHERE id = ?`).get(id) as unknown as UserRow | undefined);
+/** Creates the user row if it doesn't exist yet (never overwrites). */
+export async function ensureUser(u: { id: string; email?: string | null; name?: string | null; image?: string | null }) {
+  await (await db())
+    .prepare(`INSERT INTO users (id, email, name, image) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO NOTHING`)
+    .bind(u.id, u.email ?? null, u.name ?? null, u.image ?? null)
+    .run();
+}
+
+export async function getUser(id: string): Promise<UserRow | undefined> {
+  const row = await (await db()).prepare(`SELECT id, email, name, image, xp FROM users WHERE id = ?1`).bind(id).first<UserRow>();
+  return plain(row ?? undefined);
 }
 
 /* ------------------------------------------------------------- progress */
@@ -99,24 +62,27 @@ export interface ProgressRow {
   completed: boolean;
 }
 
-export function getProgress(userId: string): ProgressRow[] {
-  const rows = db()
-    .prepare(`SELECT slug, reached, last, completed FROM lesson_progress WHERE user_id = ?`)
-    .all(userId) as unknown as { slug: string; reached: number; last: number; completed: number }[];
-  return rows.map((r) => ({ ...r, completed: !!r.completed }));
+export async function getProgress(userId: string): Promise<ProgressRow[]> {
+  const { results } = await (await db())
+    .prepare(`SELECT slug, reached, last, completed FROM lesson_progress WHERE user_id = ?1`)
+    .bind(userId)
+    .all<{ slug: string; reached: number; last: number; completed: number }>();
+  return results.map((r) => ({ slug: r.slug, reached: r.reached, last: r.last, completed: !!r.completed }));
 }
 
 /** Merges: reached = max, completed = OR, last = latest write. */
-export function saveProgress(userId: string, rows: ProgressRow[]) {
-  const stmt = db().prepare(
-    `INSERT INTO lesson_progress (user_id, slug, reached, last, completed) VALUES (?, ?, ?, ?, ?)
+export async function saveProgress(userId: string, rows: ProgressRow[]) {
+  if (!rows.length) return;
+  const d = await db();
+  const stmt = d.prepare(
+    `INSERT INTO lesson_progress (user_id, slug, reached, last, completed) VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT(user_id, slug) DO UPDATE SET
        reached = max(reached, excluded.reached),
        last = excluded.last,
        completed = max(completed, excluded.completed),
        updated_at = datetime('now')`,
   );
-  for (const r of rows) stmt.run(userId, r.slug, r.reached, r.last, r.completed ? 1 : 0);
+  await d.batch(rows.map((r) => stmt.bind(userId, r.slug, r.reached, r.last, r.completed ? 1 : 0)));
 }
 
 /* -------------------------------------------------------------- designs */
@@ -128,30 +94,35 @@ export interface DesignRow {
   updated_at: string;
 }
 
-export function listDesigns(userId: string): Omit<DesignRow, "data">[] {
-  return plain(db()
-    .prepare(`SELECT id, name, updated_at FROM designs WHERE user_id = ? ORDER BY updated_at DESC LIMIT 100`)
-    .all(userId) as unknown as Omit<DesignRow, "data">[]);
+export async function listDesigns(userId: string): Promise<Omit<DesignRow, "data">[]> {
+  const { results } = await (await db())
+    .prepare(`SELECT id, name, updated_at FROM designs WHERE user_id = ?1 ORDER BY updated_at DESC LIMIT 100`)
+    .bind(userId)
+    .all<Omit<DesignRow, "data">>();
+  return plain(results);
 }
 
-export function getDesign(userId: string, id: string): DesignRow | undefined {
-  return plain(db().prepare(`SELECT id, name, data, updated_at FROM designs WHERE user_id = ? AND id = ?`).get(userId, id) as unknown as
-    | DesignRow
-    | undefined);
+export async function getDesign(userId: string, id: string): Promise<DesignRow | undefined> {
+  const row = await (await db())
+    .prepare(`SELECT id, name, data, updated_at FROM designs WHERE user_id = ?1 AND id = ?2`)
+    .bind(userId, id)
+    .first<DesignRow>();
+  return plain(row ?? undefined);
 }
 
-export function saveDesign(userId: string, id: string, name: string, data: string) {
-  db()
+export async function saveDesign(userId: string, id: string, name: string, data: string) {
+  await (await db())
     .prepare(
-      `INSERT INTO designs (id, user_id, name, data) VALUES (?, ?, ?, ?)
+      `INSERT INTO designs (id, user_id, name, data) VALUES (?1, ?2, ?3, ?4)
        ON CONFLICT(id) DO UPDATE SET name = excluded.name, data = excluded.data, updated_at = datetime('now')
        WHERE designs.user_id = excluded.user_id`,
     )
-    .run(id, userId, name, data);
+    .bind(id, userId, name, data)
+    .run();
 }
 
-export function deleteDesign(userId: string, id: string) {
-  db().prepare(`DELETE FROM designs WHERE user_id = ? AND id = ?`).run(userId, id);
+export async function deleteDesign(userId: string, id: string) {
+  await (await db()).prepare(`DELETE FROM designs WHERE user_id = ?1 AND id = ?2`).bind(userId, id).run();
 }
 
 /* ----------------------------------------------------------- challenges */
@@ -163,37 +134,54 @@ export interface ChallengeResultRow {
   xp_awarded: number;
 }
 
-export function getChallengeResults(userId: string): ChallengeResultRow[] {
-  return plain(db()
-    .prepare(`SELECT challenge_id, stars, best_score, xp_awarded FROM challenge_results WHERE user_id = ?`)
-    .all(userId) as unknown as ChallengeResultRow[]);
+export async function getChallengeResults(userId: string): Promise<ChallengeResultRow[]> {
+  const { results } = await (await db())
+    .prepare(`SELECT challenge_id, stars, best_score, xp_awarded FROM challenge_results WHERE user_id = ?1`)
+    .bind(userId)
+    .all<ChallengeResultRow>();
+  return plain(results);
 }
 
 /**
  * Records an attempt. XP is only granted for improvement, so replaying a
  * challenge can't farm XP. Returns the XP gained by this attempt.
  */
-export function recordChallenge(userId: string, challengeId: string, stars: number, score: number, xpForStars: number, design: string) {
-  const d = db();
-  const prev = d
-    .prepare(`SELECT stars, best_score, xp_awarded FROM challenge_results WHERE user_id = ? AND challenge_id = ?`)
-    .get(userId, challengeId) as unknown as ChallengeResultRow | undefined;
+export async function recordChallenge(
+  userId: string,
+  challengeId: string,
+  stars: number,
+  score: number,
+  xpForStars: number,
+  design: string,
+): Promise<number> {
+  const d = await db();
+  const prev = await d
+    .prepare(`SELECT xp_awarded FROM challenge_results WHERE user_id = ?1 AND challenge_id = ?2`)
+    .bind(userId, challengeId)
+    .first<{ xp_awarded: number }>();
   const gained = Math.max(0, xpForStars - (prev?.xp_awarded ?? 0));
-  d.prepare(
-    `INSERT INTO challenge_results (user_id, challenge_id, stars, best_score, xp_awarded, design) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(user_id, challenge_id) DO UPDATE SET
-       stars = max(stars, excluded.stars),
-       best_score = max(best_score, excluded.best_score),
-       xp_awarded = max(xp_awarded, excluded.xp_awarded),
-       design = CASE WHEN excluded.best_score >= best_score THEN excluded.design ELSE design END,
-       updated_at = datetime('now')`,
-  ).run(userId, challengeId, stars, score, Math.max(xpForStars, prev?.xp_awarded ?? 0), design);
-  if (gained > 0) d.prepare(`UPDATE users SET xp = xp + ? WHERE id = ?`).run(gained, userId);
+  const statements = [
+    d
+      .prepare(
+        `INSERT INTO challenge_results (user_id, challenge_id, stars, best_score, xp_awarded, design) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(user_id, challenge_id) DO UPDATE SET
+           stars = max(stars, excluded.stars),
+           best_score = max(best_score, excluded.best_score),
+           xp_awarded = max(xp_awarded, excluded.xp_awarded),
+           design = CASE WHEN excluded.best_score >= best_score THEN excluded.design ELSE design END,
+           updated_at = datetime('now')`,
+      )
+      .bind(userId, challengeId, stars, score, Math.max(xpForStars, prev?.xp_awarded ?? 0), design),
+  ];
+  if (gained > 0) statements.push(d.prepare(`UPDATE users SET xp = xp + ?1 WHERE id = ?2`).bind(gained, userId));
+  await d.batch(statements);
   return gained;
 }
 
-export function leaderboard(limit = 10): { name: string | null; image: string | null; xp: number }[] {
-  return plain(db()
-    .prepare(`SELECT name, image, xp FROM users WHERE xp > 0 ORDER BY xp DESC, created_at ASC LIMIT ?`)
-    .all(limit) as unknown as { name: string | null; image: string | null; xp: number }[]);
+export async function leaderboard(limit = 10): Promise<{ name: string | null; image: string | null; xp: number }[]> {
+  const { results } = await (await db())
+    .prepare(`SELECT name, image, xp FROM users WHERE xp > 0 ORDER BY xp DESC, created_at ASC LIMIT ?1`)
+    .bind(limit)
+    .all<{ name: string | null; image: string | null; xp: number }>();
+  return plain(results);
 }

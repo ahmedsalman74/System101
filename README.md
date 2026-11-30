@@ -16,6 +16,7 @@ npm run dev -- -p 3101      # open http://localhost:3101
 | `npm run build` | Static build of every lesson in both languages |
 
 - Setup (Google sign-in): [docs/SETUP.md](docs/SETUP.md)
+- Deploy (Cloudflare Workers + D1, CI): [docs/DEPLOY.md](docs/DEPLOY.md)
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Product: [docs/PRODUCT.md](docs/PRODUCT.md)
 - Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)

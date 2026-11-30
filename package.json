@@ -9,7 +9,12 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "db:migrate:local": "wrangler d1 migrations apply system101 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply system101 --remote"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -17,7 +22,7 @@
     "cmdk": "^1.1.1",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
-    "next": "15.5.4",
+    "next": "^15.5.29",
     "next-auth": "^5.0.0-beta.32",
     "next-intl": "^4.16.2",
     "radix-ui": "^1.8.1",
@@ -32,15 +37,17 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.5.4",
+    "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
   }
 }
