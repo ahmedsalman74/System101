@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/*
+ * System101 design tokens — "Graphite Lab".
+ * Source of truth: design-system/MASTER.md. Components use the semantic
+ * Tailwind colors below (bg-surface, text-muted, border-line …), never raw hex.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+:root[data-theme="light"] {
+  --bg: #f3f5f9;
+  --bg-glow: #e9e6ff;
+  --surface: #ffffff;
+  --surface-2: #eef1f6;
+  --line: #dde3ec;
+  --line-strong: #c3ccd8;
+  --fg: #131821;
+  --muted: #566173;
+  --primary: #5a48e0;
+  --primary-fill: #5a48e0;
+  --primary-on: #ffffff;
+  --primary-soft: #ebe8ff;
+  --concept: #09658f;
+  --concept-fill: #ddf1fb;
+  --warning: #9a5600;
+  --warning-fill: #fff0d6;
+  --failure: #b02f2f;
+  --failure-fill: #fde4e4;
+  --success: #0a6f4c;
+  --success-fill: #dbf5e9;
+  --ring: #5a48e0;
+  --shadow: 0 1px 2px rgba(19, 24, 33, 0.06), 0 10px 30px -14px rgba(19, 24, 33, 0.22);
+  --shadow-float: 0 12px 32px -10px rgba(19, 24, 33, 0.28), 0 2px 6px rgba(19, 24, 33, 0.08);
+
+  /* 3D materials (mid tones; faces are lit/shaded from these) */
+  --mat-compute: #7462f5;
+  --mat-data: #36aee6;
+  --mat-network: #f2a032;
+  --mat-client: #98a4b5;
+  --mat-queue: #2fc58c;
+  --mat-down: #ee6262;
+  --stage: #e8ecf3;
+  --stage-tile: #f1f4f9;
+  --stage-line: #d6dde8;
+  --slab-top: #ffffff;
+  --slab-left: #dde3ec;
+  --slab-right: #c9d1dd;
+  --iso-edge: rgba(19, 24, 33, 0.22);
+  --iso-shadow: rgba(19, 24, 33, 0.16);
+  --wire: #9aa6b6;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1015;
+  --bg-glow: #1b1640;
+  --surface: #141920;
+  --surface-2: #1c222b;
+  --line: #262e39;
+  --line-strong: #3a4452;
+  --fg: #e8edf4;
+  --muted: #9aa6b4;
+  --primary: #a497ff;
+  --primary-fill: #6d5df0;
+  --primary-on: #ffffff;
+  --primary-soft: #221d45;
+  --concept: #6cccf5;
+  --concept-fill: #11303e;
+  --warning: #ffc164;
+  --warning-fill: #3a2b12;
+  --failure: #ff8585;
+  --failure-fill: #3c1a1d;
+  --success: #55e2aa;
+  --success-fill: #0f3326;
+  --ring: #a497ff;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --mat-compute: #7b68ff;
+  --mat-data: #3fb6ec;
+  --mat-network: #f5a83a;
+  --mat-client: #8693a6;
+  --mat-queue: #36d398;
+  --mat-down: #f26d6d;
+  --stage: #10151b;
+  --stage-tile: #151b23;
+  --stage-line: #1f2731;
+  --slab-top: #2c3440;
+  --slab-left: #212832;
+  --slab-right: #1a2029;
+  --iso-edge: rgba(0, 0, 0, 0.45);
+  --iso-shadow: rgba(0, 0, 0, 0.45);
+  --wire: #4b5668;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-on: var(--primary-on);
+  --color-primary-soft: var(--primary-soft);
+  --color-concept: var(--concept);
+  --color-concept-fill: var(--concept-fill);
+  --color-warning: var(--warning);
+  --color-warning-fill: var(--warning-fill);
+  --color-failure: var(--failure);
+  --color-failure-fill: var(--failure-fill);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-stage: var(--stage);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), var(--font-readex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-readex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-arabic: var(--font-readex), var(--font-inter), sans-serif;
+
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-float);
+  --radius-card: 18px;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic: Readex Pro for everything, including display text */
+html[lang="ar"] body,
+html[lang="ar"] .font-display {
+  font-family: var(--font-arabic);
+}
+
+/* App background: flat, with one soft brand glow at the top */
+.bg-app {
+  background-color: var(--bg);
+  background-image: radial-gradient(1200px 420px at 50% -180px, var(--bg-glow), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--fg);
+}
+
+@keyframes iso-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-1.5px, 0.5px); }
+  75% { transform: translate(1.5px, -0.5px); }
+}
+.iso-shake {
+  animation: iso-shake 0.35s linear infinite;
+}
+
+@keyframes iso-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+.iso-pulse {
+  animation: iso-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes iso-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.iso-float {
+  animation: iso-float 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iso-shake,
+  .iso-pulse,
+  .iso-float {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}

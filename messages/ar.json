@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "title": "System101 — معمل هندسة البرمجيات التفاعلي",
+    "description": "اتعلّم System Design وهندسة الـ Backend وانت شايف الأنظمة الحقيقية بتتحرك خطوة بخطوة. بالعربي والإنجليزي."
+  },
+  "brand": {
+    "tagline": "أنظمة معقدة، بتعلّم بسيط."
+  },
+  "nav": {
+    "learn": "اتعلّم",
+    "lab": "Design Lab",
+    "challenges": "التحديات",
+    "soon": "قريبًا",
+    "search": "دوّر على درس أو أمر",
+    "home": "الصفحة الرئيسية لـ System101",
+    "openExplorer": "افتح قائمة الدروس",
+    "explorer": "قائمة الدروس",
+    "skip": "انتقل للمحتوى",
+    "interview": "انترفيو بالـ AI",
+    "signIn": "سجّل دخول",
+    "signOut": "تسجيل خروج",
+    "account": "حسابك",
+    "xp": "{xp} XP"
+  },
+  "theme": {
+    "toggle": "غيّر الثيم",
+    "toDark": "حوّل للثيم الداكن",
+    "toLight": "حوّل للثيم الفاتح"
+  },
+  "locale": {
+    "label": "اللغة",
+    "switchTo": "English",
+    "switchToCode": "EN"
+  },
+  "landing": {
+    "eyebrow": "معمل هندسة البرمجيات التفاعلي",
+    "title": "افهم الأنظمة بتشتغل إزاي بجد.",
+    "subtitle": "تابع الطلبات وهي ماشية جوه أنظمة حقيقية، خطوة بخطوة. جرّب، اكسر حاجات، واتعلّم تبني أحسن.",
+    "ctaStart": "ابدأ التعلّم",
+    "ctaResume": "كمّل: {title}",
+    "ctaBrowse": "تصفّح الكورس",
+    "demoCaption": "معاينة حية · {title}",
+    "pillars": {
+      "learn": {
+        "kicker": "01 / اتعلّم",
+        "title": "شوفه وهو بيتحرك",
+        "body": "كل مفهوم عبارة عن رسمة Isometric متحركة، بتمشي فيها خطوة بخطوة بالسرعة اللي تريحك."
+      },
+      "build": {
+        "kicker": "02 / ابني",
+        "title": "صمّمه بنفسك",
+        "body": "اسحب المكونات على الـ Canvas واربط الـ Architecture بتاعتك. جاي مع الـ Design Lab."
+      },
+      "break": {
+        "kicker": "03 / اكسر",
+        "title": "شوفه وهو بيقع",
+        "body": "وقّع سيرفرات، زوّد الترافيك، وشوف بالظبط أنهي جزء في السيستم هيستسلم الأول."
+      }
+    },
+    "courseTitle": "الكورس",
+    "courseSubtitle": "دروس قصيرة ومرئية. كل درس فكرة واحدة تخلّصها في استراحة قهوة.",
+    "lessonsCount": "{count, plural, =0 {قريبًا} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}",
+    "bilingualTitle": "عربي وإنجليزي، بجد مش ترجمة",
+    "bilingualBody": "واجهة RTL كاملة، وشرح عربي طبيعي مش ترجمة حرفية، والمصطلحات التقنية فاضلة بالإنجليزي زي ما المهندسين بيستخدموها. غيّر اللغة في نص الدرس وهتفضل في نفس الخطوة.",
+    "roadmapTitle": "خطة المشروع",
+    "roadmap": {
+      "p1": {
+        "title": "المنصة الأساسية",
+        "body": "Lesson Engine، رسومات Isometric، عربي وإنجليزي، أول الدروس."
+      },
+      "p2": {
+        "title": "التعلّم المرئي",
+        "body": "40 درس، بحث، حفظ التقدّم، و Cheatsheets."
+      },
+      "p3": {
+        "title": "Design Lab",
+        "body": "صمّم Architecture بالسحب والإفلات مع محاكاة ترافيك حية."
+      },
+      "p4": {
+        "title": "التحديات",
+        "body": "أعطال Production على شكل مهمات، XP وإنجازات."
+      },
+      "p5": {
+        "title": "انترفيوهات بالـ AI",
+        "body": "انترفيوهات System Design تجريبية مع تقييم لتصميمك."
+      }
+    },
+    "now": "دلوقتي",
+    "footer": "System101 · معمول للمهندسين، بالعربي والإنجليزي.",
+    "statLessons": "دروس تفاعلية",
+    "statLanguages": "لغات، RTL كامل",
+    "statSignup": "تسجيل مطلوب"
+  },
+  "lesson": {
+    "stepOf": "خطوة {current} / {total}",
+    "lessonOf": "درس {n} من {total}",
+    "minutes": "{n} دقيقة",
+    "steps": "{n} خطوات",
+    "back": "رجوع",
+    "next": "التالي",
+    "nextTo": "التالي: {label}",
+    "complete": "خلّص الدرس",
+    "completedToast": "خلّصت الدرس",
+    "completedNext": "الدرس الجاي: {title}",
+    "allDone": "خلّصت كل الدروس المتاحة لحد دلوقتي.",
+    "keyIdea": "الفكرة الأساسية",
+    "youllLearn": "هتتعلّم إيه",
+    "inThisLesson": "في الدرس ده",
+    "replay": "إعادة الأنيميشن",
+    "pause": "إيقاف الأنيميشن",
+    "play": "تشغيل الأنيميشن",
+    "focus": "ركّز على الرسمة",
+    "exitFocus": "اخرج من وضع التركيز",
+    "speed": "سرعة الأنيميشن",
+    "diagramLabel": "رسمة: {title}، خطوة {step}",
+    "legend": {
+      "request": "request",
+      "response": "response",
+      "handshake": "handshake",
+      "replication": "replication",
+      "event": "message"
+    },
+    "hints": {
+      "step": "خطوة",
+      "replay": "إعادة",
+      "pause": "إيقاف",
+      "focus": "تركيز"
+    },
+    "tags": {
+      "problem": "المشكلة",
+      "concept": "المفهوم",
+      "insight": "ملاحظة",
+      "tradeoff": "Trade-off",
+      "failure": "عطل",
+      "solution": "الحل"
+    },
+    "levels": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدّم"
+    },
+    "progress": "{done} من {total} خلصوا",
+    "locked": "قريبًا",
+    "completed": "خلصان",
+    "notFound": "الدرس ده مش موجود (لسه)."
+  },
+  "command": {
+    "title": "قائمة الأوامر",
+    "placeholder": "دوّر على درس أو اكتب أمر…",
+    "empty": "مفيش نتايج.",
+    "lessons": "الدروس",
+    "actions": "أوامر",
+    "toggleTheme": "غيّر الثيم",
+    "switchLang": "Switch to English",
+    "goHome": "روح للصفحة الرئيسية",
+    "resume": "كمّل التعلّم"
+  },
+  "auth": {
+    "title": "سجّل دخول على System101",
+    "subtitle": "احفظ تقدّمك، ابني تصميمات في الـ Lab، واكسب XP في التحديات.",
+    "google": "كمّل بحساب Google",
+    "demo": "استخدم الحساب التجريبي المحلي",
+    "demoNote": "للتطوير بس — مش ظاهر في الـ Production.",
+    "notConfigured": "تسجيل الدخول بـ Google لسه مش متظبط. ضيف AUTH_GOOGLE_ID و AUTH_GOOGLE_SECRET في .env.local واعمل Restart.",
+    "free": "ببلاش. من غير كريديت كارد.",
+    "benefits": {
+      "lessons": "كل الدروس، وتقدّمك متزامن على كل أجهزتك",
+      "lab": "الـ Design Lab: ابني Architecture بتاعتك واختبرها تحت الضغط",
+      "challenges": "تحديات بنجوم و XP و Leaderboard"
+    }
+  },
+  "gate": {
+    "lessonTitle": "سجّل دخول علشان تكمّل",
+    "lessonBody": "أول {free} دروس مفتوحين لأي حد. اعمل حساب ببلاش علشان تفتح باقي الكورس والـ Design Lab والتحديات.",
+    "cta": "سجّل دخول وكمّل",
+    "back": "ارجع للدروس المجانية",
+    "labTitle": "الـ Design Lab للأعضاء",
+    "labBody": "اسحب Components 3D على الـ Stage، اربطهم ببعض، ابعت ترافيك وشوف إيه اللي هيقع. ببلاش مع الحساب.",
+    "challengesTitle": "التحديات للأعضاء",
+    "challengesBody": "صلّح أعطال Production حقيقية، حقّق الأهداف واكسب XP. ببلاش مع الحساب."
+  },
+  "lab": {
+    "title": "Design Lab",
+    "palette": "الـ Components",
+    "paletteHint": "اسحب على الـ Stage أو دوس علشان تضيف",
+    "move": "تحريك",
+    "connect": "توصيل",
+    "connectHint": "دوس على Component وبعدين على التاني علشان توصّلهم",
+    "remove": "حذف",
+    "undo": "تراجع",
+    "traffic": "الترافيك",
+    "rps": "{n} req/s",
+    "play": "شغّل الترافيك",
+    "pause": "وقّف الترافيك",
+    "metrics": {
+      "throughput": "Throughput",
+      "errors": "الأخطاء",
+      "p95": "p95 latency",
+      "cost": "التكلفة / شهر",
+      "backlog": "Backlog"
+    },
+    "inspector": "الإعدادات",
+    "nothingSelected": "اختار Component علشان تظبطه، أو وصّل واحد.",
+    "name": "الاسم",
+    "instances": "عدد الـ Instances",
+    "hitRatio": "Hit ratio",
+    "rtt": "المسافة للسيرفرات (RTT)",
+    "failed": "اعمل محاكاة لعطل",
+    "load": "الضغط",
+    "capacity": "القدرة",
+    "utilization": "نسبة الاستخدام",
+    "removeNode": "امسح الـ Component",
+    "locked": "جزء من السيناريو — ينفع تعدّله بس متمسحوش",
+    "wire": "توصيلة",
+    "removeWire": "امسح التوصيلة",
+    "chaos": "Chaos test",
+    "chaosRun": "وقّع واحدة من كل حاجة",
+    "chaosWorst": "أسوأ حالة: {pct} أخطاء لما {node} يخسر Instance",
+    "chaosSafe": "بيستحمل وقوع أي حاجة لوحدها",
+    "issues": "الحالة",
+    "noIssues": "كل حاجة تمام.",
+    "issue": {
+      "noSource": "ضيف مستخدمين أو Client app — الترافيك لازم ييجي من حتة.",
+      "overloaded": "{node} شغال على {pct} من قدرته",
+      "failed": "{node} واقع",
+      "deadEnd": "{node} بيبعت الترافيك لولا حاجة",
+      "backlog": "{node} متأخر بـ {n}/s"
+    },
+    "save": "حفظ",
+    "saved": "التصميم اتحفظ",
+    "saveFailed": "معرفناش نحفظ التصميم",
+    "myDesigns": "تصميماتي",
+    "newFrom": "جديد من قالب",
+    "noDesigns": "مفيش تصميمات محفوظة لسه.",
+    "deleted": "التصميم اتمسح",
+    "export": "Export JSON",
+    "untitled": "تصميم من غير اسم",
+    "mobileNote": "الـ Lab أحسن على شاشة أكبر."
+  },
+  "challenges": {
+    "title": "التحديات",
+    "subtitle": "أعطال Production على شكل ألغاز. صلّح الـ Architecture، حقّق الأهداف، واكسب XP.",
+    "start": "ابدأ",
+    "again": "العب تاني",
+    "stars": "{n} من 3 نجوم",
+    "objectives": "الأهداف",
+    "tier": "نجمة {n}",
+    "obj": {
+      "errors": "الأخطاء ≤ {v}",
+      "p95": "p95 latency ≤ {v} ms",
+      "cost": "التكلفة ≤ ${v} / شهر",
+      "chaos": "وقوع أي حاجة لوحدها ≤ {v} أخطاء",
+      "backlog": "الـ Workers لاحقين (مفيش Backlog)"
+    },
+    "submit": "سلّم التصميم",
+    "submitting": "بنراجع…",
+    "resultStars": "{n, plural, one {كسبت نجمة} two {كسبت نجمتين} other {كسبت # نجوم}}",
+    "resultNone": "لسه — بص على الأهداف.",
+    "resultInvalid": "خلّي الـ Components الأصلية بتاعة السيناريو ومتسيبش حاجة مقفولة.",
+    "xpGained": "+{xp} XP",
+    "noNewXp": "مفيش XP جديد — اكسر رقمك علشان تكسب أكتر.",
+    "hint": "تلميح",
+    "incident": "العطل",
+    "traffic": "{n} req/s",
+    "leaderboard": "الـ Leaderboard",
+    "yourXp": "الـ XP بتاعك",
+    "back": "كل التحديات",
+    "allowed": "تقدر تضيف",
+    "anonymous": "مهندس مجهول",
+    "emptyBoard": "كن أول واحد: اكسب نجمة علشان تظهر هنا.",
+    "reset": "ابدأ من الأول"
+  },
+  "account": {
+    "title": "حسابك",
+    "level": "المستوى {n}",
+    "lessons": "دروس خلصتها",
+    "challenges": "نجوم التحديات",
+    "designs": "التصميمات المحفوظة",
+    "noDesigns": "مفيش حاجة محفوظة لسه — افتح الـ Design Lab وابدأ.",
+    "openLab": "افتح الـ Design Lab"
+  },
+  "interview": {
+    "title": "انترفيو بالـ AI",
+    "soon": "قريبًا",
+    "body": "اتمرّن على انترفيوهات System Design مع Interviewer بالـ AI. بيديك مشكلة، بيتابعك وانت بتصمّمها في الـ Lab، بيسألك عن الـ Trade-offs والـ Single points of failure، وبيقيّمك.",
+    "points": {
+      "levels": "مسارات Junior و Mid-level و Senior",
+      "lab": "صمّم Live جوه الـ Design Lab",
+      "feedback": "تقييم للـ Scalability والـ Trade-offs والتعامل مع الأعطال"
+    },
+    "meanwhile": "جرّب تحدي لحد ما يجهز"
+  },
+  "home": {
+    "eyebrow": "اتعلّم System Design وانت بتلعب بيه",
+    "title": "شوف كل Request. وقّع كل سيرفر. افهم كل حاجة.",
+    "subtitle": "System101 بيحوّل الـ Architecture لمعمل 3D حي. شوف الترافيك وهو ماشي، شغّل زحمة أو وقّع الداتابيز — وبعدين اتعلّم ليه وقع وإزاي تصلّحه.",
+    "sceneLabel": "سيستم حي: مستخدمين، CDN، Load balancer، سيرفرات، Cache، داتابيز، Queue و Workers",
+    "scenario": "السيناريو",
+    "modes": {
+      "normal": "يوم عادي",
+      "spike": "زحمة ترافيك",
+      "outage": "الداتابيز وقعت"
+    },
+    "spotlight": "تعرّف على الـ Component",
+    "down": "الـ Component ده واقع",
+    "live": {
+      "traffic": "الترافيك",
+      "errors": "الأخطاء",
+      "p95": "p95"
+    },
+    "stats": {
+      "lessons": "درس",
+      "components": "Component ثلاثي الأبعاد",
+      "challenges": "تحديات",
+      "languages": "لغات"
+    },
+    "waysTitle": "أربع طرق تتقن بيها الأنظمة",
+    "waysSubtitle": "شوفه، ابنيه، اكسره — وقريب، دافع عنه في انترفيو.",
+    "ways": {
+      "learn": {
+        "title": "اتعلّم",
+        "body": "دروس قصيرة متحركة، من أول HTTP request لحد تصميم تطبيق شات. أول أربع دروس مفتوحين لأي حد.",
+        "cta": "ابدأ الكورس"
+      },
+      "lab": {
+        "title": "Design Lab",
+        "body": "اسحب نفس الـ Components الـ 3D على Stage، اربطهم، وابعت ترافيك. كل تغيير بيتعمله محاكاة لحظية.",
+        "cta": "افتح الـ Lab"
+      },
+      "challenges": {
+        "title": "التحديات",
+        "body": "أعطال Production حقيقية على شكل ألغاز. حقّق الأهداف، اكسب نجوم و XP، واطلع في الـ Leaderboard.",
+        "cta": "خد تحدي"
+      },
+      "interview": {
+        "title": "انترفيو بالـ AI",
+        "body": "انترفيوهات System Design تجريبية مع AI بيراجع تصميمك وبيسألك الأسئلة الصعبة.",
+        "cta": "قريبًا"
+      }
+    },
+    "componentsTitle": "كل حتة في السيستم، بالـ 3D",
+    "componentsSubtitle": "نفس الـ Components موجودة في الدروس والـ Lab والتحديات — فاللي بتتعلّمه هو اللي بتبني بيه.",
+    "pathTitle": "طريقك",
+    "pathSubtitle": "تسع موديولات، من الأساسيات لحد تصميمات حقيقية.",
+    "free": "ببلاش",
+    "account": "حساب مجاني",
+    "ctaTitle": "ابدأ ببلاش. وتقدّمك محفوظ على طول.",
+    "ctaBody": "سجّل بـ Google علشان تفتح كل الدروس والـ Design Lab والتحديات. من غير كريديت كارد، أبدًا.",
+    "ctaButton": "اعمل حسابك المجاني",
+    "ctaSecondary": "جرّب درس مجاني الأول"
+  }
+}

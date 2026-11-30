@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "title": "System101 — The interactive engineering lab",
+    "description": "Learn system design and backend engineering by watching real architectures move, step by step. In English and Arabic."
+  },
+  "brand": {
+    "tagline": "Complex systems. Simple learning."
+  },
+  "nav": {
+    "learn": "Learn",
+    "lab": "Design Lab",
+    "challenges": "Challenges",
+    "soon": "Soon",
+    "search": "Search lessons & commands",
+    "home": "System101 home",
+    "openExplorer": "Open course explorer",
+    "explorer": "Course explorer",
+    "skip": "Skip to content",
+    "interview": "AI Interview",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "account": "Your account",
+    "xp": "{xp} XP"
+  },
+  "theme": {
+    "toggle": "Switch theme",
+    "toDark": "Switch to retro dark",
+    "toLight": "Switch to paper light"
+  },
+  "locale": {
+    "label": "Language",
+    "switchTo": "العربية",
+    "switchToCode": "AR"
+  },
+  "landing": {
+    "eyebrow": "The interactive engineering lab",
+    "title": "Understand how systems actually work.",
+    "subtitle": "Follow requests as they move through real architectures, one step at a time. Explore, experiment, break things — and build better.",
+    "ctaStart": "Start learning",
+    "ctaResume": "Resume: {title}",
+    "ctaBrowse": "Browse the course",
+    "demoCaption": "Live preview · {title}",
+    "pillars": {
+      "learn": {
+        "kicker": "01 / Learn",
+        "title": "See it move",
+        "body": "Every concept is an animated isometric diagram you step through at your own pace."
+      },
+      "build": {
+        "kicker": "02 / Build",
+        "title": "Design it yourself",
+        "body": "Drag components onto a canvas and wire your own architecture. Coming with the Design Lab."
+      },
+      "break": {
+        "kicker": "03 / Break",
+        "title": "Watch it fail",
+        "body": "Kill servers, spike traffic, and see exactly which part of the system gives up first."
+      }
+    },
+    "courseTitle": "The course",
+    "courseSubtitle": "Short, visual lessons. Each one is a single idea you can finish in a coffee break.",
+    "lessonsCount": "{count, plural, =0 {Coming soon} one {# lesson} other {# lessons}}",
+    "bilingualTitle": "Arabic and English, done properly",
+    "bilingualBody": "Full right-to-left layouts, native explanations instead of literal translation, and technical terms kept in English where engineers actually use them. Switch language mid-lesson — you stay on the same step.",
+    "roadmapTitle": "Roadmap",
+    "roadmap": {
+      "p1": {
+        "title": "Core platform",
+        "body": "Lesson engine, isometric diagrams, Arabic & English, first lessons."
+      },
+      "p2": {
+        "title": "Visual learning",
+        "body": "40 lessons, search, saved progress, cheatsheets."
+      },
+      "p3": {
+        "title": "Design Lab",
+        "body": "Drag-and-drop architectures with a live traffic simulator."
+      },
+      "p4": {
+        "title": "Challenges",
+        "body": "Production incidents as missions, XP and achievements."
+      },
+      "p5": {
+        "title": "AI interviews",
+        "body": "Mock system-design interviews with feedback on your design."
+      }
+    },
+    "now": "Now",
+    "footer": "System101 · Built for engineers, in English and Arabic.",
+    "statLessons": "interactive lessons",
+    "statLanguages": "languages, full RTL",
+    "statSignup": "sign-ups needed"
+  },
+  "lesson": {
+    "stepOf": "Step {current} / {total}",
+    "lessonOf": "Lesson {n} of {total}",
+    "minutes": "{n} min",
+    "steps": "{n} steps",
+    "back": "Back",
+    "next": "Next",
+    "nextTo": "Next: {label}",
+    "complete": "Finish lesson",
+    "completedToast": "Lesson complete",
+    "completedNext": "Up next: {title}",
+    "allDone": "You finished every lesson available so far.",
+    "keyIdea": "Key idea",
+    "youllLearn": "You'll learn",
+    "inThisLesson": "In this lesson",
+    "replay": "Replay animation",
+    "pause": "Pause animation",
+    "play": "Play animation",
+    "focus": "Focus on the diagram",
+    "exitFocus": "Exit focus mode",
+    "speed": "Animation speed",
+    "diagramLabel": "Diagram: {title}, step {step}",
+    "legend": {
+      "request": "request",
+      "response": "response",
+      "handshake": "handshake",
+      "replication": "replication",
+      "event": "message"
+    },
+    "hints": {
+      "step": "step",
+      "replay": "replay",
+      "pause": "pause",
+      "focus": "focus"
+    },
+    "tags": {
+      "problem": "Problem",
+      "concept": "Concept",
+      "insight": "Insight",
+      "tradeoff": "Trade-off",
+      "failure": "Failure",
+      "solution": "Solution"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "progress": "{done} of {total} done",
+    "locked": "Soon",
+    "completed": "Completed",
+    "notFound": "That lesson doesn't exist (yet)."
+  },
+  "command": {
+    "title": "Command menu",
+    "placeholder": "Search lessons or type a command…",
+    "empty": "Nothing matches that.",
+    "lessons": "Lessons",
+    "actions": "Actions",
+    "toggleTheme": "Switch theme",
+    "switchLang": "التبديل إلى العربية",
+    "goHome": "Go to home page",
+    "resume": "Resume learning"
+  },
+  "auth": {
+    "title": "Sign in to System101",
+    "subtitle": "Save your progress, build designs in the Lab and earn XP in challenges.",
+    "google": "Continue with Google",
+    "demo": "Use the local demo account",
+    "demoNote": "Development only — hidden in production.",
+    "notConfigured": "Google sign-in isn't configured yet. Add AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET to .env.local and restart.",
+    "free": "Free. No credit card.",
+    "benefits": {
+      "lessons": "Every lesson, with progress synced across devices",
+      "lab": "The Design Lab: build and stress-test your own architectures",
+      "challenges": "Challenges with stars, XP and a leaderboard"
+    }
+  },
+  "gate": {
+    "lessonTitle": "Sign in to keep going",
+    "lessonBody": "The first {free} lessons are open to everyone. Create a free account to unlock the rest of the course, the Design Lab and challenges.",
+    "cta": "Sign in to continue",
+    "back": "Back to the free lessons",
+    "labTitle": "The Design Lab is for members",
+    "labBody": "Drag 3D components onto a stage, wire them up, push traffic through and see what breaks. Free with an account.",
+    "challengesTitle": "Challenges are for members",
+    "challengesBody": "Fix real production incidents, beat the objectives and earn XP. Free with an account."
+  },
+  "lab": {
+    "title": "Design Lab",
+    "palette": "Components",
+    "paletteHint": "Drag onto the stage or click to add",
+    "move": "Move",
+    "connect": "Connect",
+    "connectHint": "Click a component, then another, to wire them",
+    "remove": "Delete",
+    "undo": "Undo",
+    "traffic": "Traffic",
+    "rps": "{n} req/s",
+    "play": "Play traffic",
+    "pause": "Pause traffic",
+    "metrics": {
+      "throughput": "Throughput",
+      "errors": "Errors",
+      "p95": "p95 latency",
+      "cost": "Cost / month",
+      "backlog": "Backlog"
+    },
+    "inspector": "Inspector",
+    "nothingSelected": "Select a component to configure it, or wire one up.",
+    "name": "Name",
+    "instances": "Instances",
+    "hitRatio": "Hit ratio",
+    "rtt": "Distance to servers (RTT)",
+    "failed": "Simulate failure",
+    "load": "Load",
+    "capacity": "Capacity",
+    "utilization": "Utilization",
+    "removeNode": "Remove component",
+    "locked": "Part of the scenario — can be changed, not removed",
+    "wire": "Wire",
+    "removeWire": "Remove wire",
+    "chaos": "Chaos test",
+    "chaosRun": "Kill one of everything",
+    "chaosWorst": "Worst case: {pct} errors when {node} loses an instance",
+    "chaosSafe": "Survives any single failure",
+    "issues": "Health",
+    "noIssues": "Everything looks healthy.",
+    "issue": {
+      "noSource": "Add users or a client app — traffic has to come from somewhere.",
+      "overloaded": "{node} is at {pct} of capacity",
+      "failed": "{node} is down",
+      "deadEnd": "{node} sends traffic nowhere",
+      "backlog": "{node} is falling behind by {n}/s"
+    },
+    "save": "Save",
+    "saved": "Design saved",
+    "saveFailed": "Couldn't save the design",
+    "myDesigns": "My designs",
+    "newFrom": "New from template",
+    "noDesigns": "No saved designs yet.",
+    "deleted": "Design deleted",
+    "export": "Export JSON",
+    "untitled": "Untitled design",
+    "mobileNote": "The Lab works best on a larger screen."
+  },
+  "challenges": {
+    "title": "Challenges",
+    "subtitle": "Production incidents as puzzles. Fix the architecture, beat the objectives, earn XP.",
+    "start": "Start",
+    "again": "Play again",
+    "stars": "{n} of 3 stars",
+    "objectives": "Objectives",
+    "tier": "{n} star",
+    "obj": {
+      "errors": "Errors ≤ {v}",
+      "p95": "p95 latency ≤ {v} ms",
+      "cost": "Cost ≤ ${v} / month",
+      "chaos": "Any single failure ≤ {v} errors",
+      "backlog": "Workers keep up (no backlog)"
+    },
+    "submit": "Submit design",
+    "submitting": "Checking…",
+    "resultStars": "{n, plural, one {You earned 1 star} other {You earned # stars}}",
+    "resultNone": "Not there yet — check the objectives.",
+    "resultInvalid": "Keep the scenario's original components and don't leave anything switched off.",
+    "xpGained": "+{xp} XP",
+    "noNewXp": "No new XP — beat your best to earn more.",
+    "hint": "Hint",
+    "incident": "Incident",
+    "traffic": "{n} req/s",
+    "leaderboard": "Leaderboard",
+    "yourXp": "Your XP",
+    "back": "All challenges",
+    "allowed": "You can add",
+    "anonymous": "Anonymous engineer",
+    "emptyBoard": "Be the first: earn a star to get on the board.",
+    "reset": "Start over"
+  },
+  "account": {
+    "title": "Your account",
+    "level": "Level {n}",
+    "lessons": "Lessons completed",
+    "challenges": "Challenge stars",
+    "designs": "Saved designs",
+    "noDesigns": "Nothing saved yet — open the Design Lab to start.",
+    "openLab": "Open the Design Lab"
+  },
+  "interview": {
+    "title": "AI Interview",
+    "soon": "Coming soon",
+    "body": "Practice system-design interviews with an AI interviewer. It gives you a problem, watches you design it in the Lab, asks about trade-offs and single points of failure, and scores you.",
+    "points": {
+      "levels": "Junior, mid-level and senior tracks",
+      "lab": "Design live in the Design Lab",
+      "feedback": "Feedback on scalability, trade-offs and failure handling"
+    },
+    "meanwhile": "Try a challenge meanwhile"
+  },
+  "home": {
+    "eyebrow": "Learn system design by playing with it",
+    "title": "See every request. Break every server. Understand everything.",
+    "subtitle": "System101 turns architecture into a living 3D lab. Watch traffic flow, switch on a traffic spike or kill the database — then learn why it broke and how to fix it.",
+    "sceneLabel": "A live system: users, CDN, load balancer, servers, cache, database, queue and workers",
+    "scenario": "Scenario",
+    "modes": {
+      "normal": "Normal day",
+      "spike": "Traffic spike",
+      "outage": "Database down"
+    },
+    "spotlight": "Component spotlight",
+    "down": "This component is down",
+    "live": {
+      "traffic": "Traffic",
+      "errors": "Errors",
+      "p95": "p95"
+    },
+    "stats": {
+      "lessons": "lessons",
+      "components": "3D components",
+      "challenges": "challenges",
+      "languages": "languages"
+    },
+    "waysTitle": "Four ways to master systems",
+    "waysSubtitle": "Watch it, build it, break it — and soon, defend it in an interview.",
+    "ways": {
+      "learn": {
+        "title": "Learn",
+        "body": "Short animated lessons, from your first HTTP request to designing a chat app. The first four are open to everyone.",
+        "cta": "Start the course"
+      },
+      "lab": {
+        "title": "Design Lab",
+        "body": "Drag the same 3D components onto a stage, wire them up and push traffic through. Every change is simulated live.",
+        "cta": "Open the Lab"
+      },
+      "challenges": {
+        "title": "Challenges",
+        "body": "Real production incidents as puzzles. Beat the objectives, earn stars and XP, climb the leaderboard.",
+        "cta": "Take a challenge"
+      },
+      "interview": {
+        "title": "AI Interview",
+        "body": "Mock system-design interviews with an AI that reviews your design and asks the hard follow-ups.",
+        "cta": "Coming soon"
+      }
+    },
+    "componentsTitle": "Every building block, in 3D",
+    "componentsSubtitle": "The same components appear in lessons, the Lab and challenges — so what you learn is what you build with.",
+    "pathTitle": "Your path",
+    "pathSubtitle": "Nine modules, from foundations to real-world designs.",
+    "free": "Free",
+    "account": "Free account",
+    "ctaTitle": "Start free. Keep your progress forever.",
+    "ctaBody": "Sign in with Google to unlock every lesson, the Design Lab and challenges. No credit card, ever.",
+    "ctaButton": "Create your free account",
+    "ctaSecondary": "Try a free lesson first"
+  }
+}
