@@ -256,6 +256,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:px-6">
           <Logo className="text-base" />
           <p>{t("landing.footer")}</p>
+          <Link href="/privacy" className="hover:text-fg">{locale === "ar" ? "سياسة الخصوصية" : "Privacy policy"}</Link>
           <p>{t("brand.tagline")}</p>
         </div>
       </footer>
